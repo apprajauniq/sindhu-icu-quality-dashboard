@@ -71,7 +71,7 @@
 <body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- Top Header -->
-  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 no-print">
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 py-3">
         <!-- Brand & Active Hospital -->
@@ -89,7 +89,7 @@
               </span>
             </div>
             <p class="text-xs text-slate-500 truncate">
-              Department of Critical Care Medicine · Benchmarked against 13 international frameworks
+              Department of Critical Care Medicine · Benchmarked against 13 global frameworks + Other Indicators
             </p>
           </div>
         </div>
@@ -155,10 +155,22 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="pb-3 pt-0.5 overflow-x-auto">
+      <div class="pb-3 pt-0.5 overflow-x-auto sm:overflow-visible">
         <nav class="nav-track inline-flex items-center gap-1 min-w-max">
-          <button data-tab="overview" class="nav-btn active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
-            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview & Charts
+          <button data-tab="must" class="nav-btn active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-amber-900 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="star" class="w-4 h-4 text-amber-500"></i> Must Indicators
+          </button>
+          <button id="btnAllOrgsMenu" type="button" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="globe" class="w-4 h-4 text-teal-600"></i> All Organizations <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+          </button>
+          <button data-tab="deaths" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="file-text" class="w-4 h-4 text-rose-600"></i> Death Summary
+          </button>
+          <button data-tab="incidents" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600"></i> Incidents
+          </button>
+          <button data-tab="capa" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="clipboard-check" class="w-4 h-4"></i> CAPA Log
           </button>
           <button data-tab="entry" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
             <i data-lucide="clipboard-edit" class="w-4 h-4"></i> Enter Indicators
@@ -169,9 +181,6 @@
           <button data-tab="trends" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
             <i data-lucide="trending-up" class="w-4 h-4"></i> Annual Trends
           </button>
-          <button data-tab="capa" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
-            <i data-lucide="clipboard-check" class="w-4 h-4"></i> CAPA Log
-          </button>
           <button data-tab="reference" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
             <i data-lucide="book-open" class="w-4 h-4"></i> Reference
           </button>
@@ -179,6 +188,15 @@
       </div>
     </div>
   </header>
+
+  <!-- Floating All Organizations Dropdown (outside overflow-x-auto so it is never clipped on mobile) -->
+  <div id="allOrgsDropdown" class="hidden fixed w-72 max-w-[calc(100vw-16px)] bg-white border border-slate-200 rounded-xl shadow-2xl py-1.5 z-[999] max-h-[70vh] overflow-y-auto no-print">
+    <button data-tab-jump="overview" class="w-full text-left px-3.5 py-2 text-xs font-bold text-teal-800 bg-teal-50/70 hover:bg-teal-100/80 flex items-center gap-2 cursor-pointer">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i> All Organizations Overview &amp; Charts
+    </button>
+    <div class="my-1 border-t border-slate-100"></div>
+    <div id="allOrgsMenuList" class="space-y-0.5 px-1"></div>
+  </div>
 
   <!-- Active Hospital Banner (Print + Context) -->
   <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950 text-white border-b border-slate-800">
@@ -193,6 +211,24 @@
         </div>
       </div>
       <div class="flex items-center gap-2 no-print shrink-0 flex-wrap">
+        <select id="mustIndicatorQuickSelect" title="Jump directly to any Must Indicator global comparison" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold border border-amber-300 focus:outline-none cursor-pointer max-w-[190px]">
+          <option value="">⭐ Must Indicators…</option>
+          <option value="ALL">Compare All Must Indicators</option>
+          <option value="smr">SMR (Mortality Ratio)</option>
+          <option value="total_deaths">Total Number of Deaths</option>
+          <option value="clabsi">CLABSI / Bacteremia</option>
+          <option value="cauti">CAUTI</option>
+          <option value="vap">VAP / VAE</option>
+          <option value="readmit">Unplanned Readmission (48h)</option>
+          <option value="unplanned_ext">Unplanned Extubation</option>
+          <option value="airway">Airway Accidents (No Benchmark)</option>
+          <option value="pressure_sore">Pressure Sores (Stage ≥ 2)</option>
+          <option value="line_comp">Line-Related Complications</option>
+          <option value="deterioration">Unexpected Deterioration</option>
+          <option value="alos">Average Length of Stay (ALOS)</option>
+          <option value="reintubation">Reintubation (48h)</option>
+          <option value="after_hours">After-Hours Discharge</option>
+        </select>
         <button id="btnHodBrief" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="send" class="w-3.5 h-3.5"></i> Copy HOD Brief
         </button>
@@ -210,7 +246,7 @@
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
     <!-- TAB 1: OVERVIEW & CHARTS -->
-    <section id="tab-overview" class="space-y-6">
+    <section id="tab-overview" class="hidden space-y-6">
 
       <!-- 3-Step Easy Workflow Strip -->
       <div class="card p-3 sm:p-3.5 bg-gradient-to-r from-white to-teal-50/40 no-print">
@@ -226,7 +262,7 @@
             <span class="w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
             <div class="min-w-0">
               <div class="text-xs font-bold text-slate-900">Enter Any Indicators</div>
-              <div class="text-[11px] text-slate-500 truncate">Starts with ANZICS → ISCCM · blank = Not Entered</div>
+              <div class="text-[11px] text-slate-500 truncate">ANZICS → ISCCM → Others · Must Indicators dropdown</div>
             </div>
           </button>
           <button data-step-action="compare" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-slate-200 transition text-left cursor-pointer">
@@ -274,7 +310,7 @@
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="kpiEnteredCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
-            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 83</span>
+            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 88</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div id="kpiEnteredBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
@@ -531,7 +567,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
           <div>
             <h3 class="text-base font-bold text-slate-900">Sindhu Hospital — Audit Period Comparison vs. International Benchmarks</h3>
-            <p class="text-xs text-slate-500">Select up to 4 Sindhu Hospital audit periods to track progress side-by-side across all 13 international frameworks.</p>
+            <p class="text-xs text-slate-500">Select up to 4 Sindhu Hospital audit periods to track progress side-by-side across all 13 global frameworks + Other Indicators.</p>
           </div>
           <div class="flex items-center gap-2 shrink-0 flex-wrap">
             <button id="btnCompareExportCSV" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0">
@@ -591,6 +627,62 @@
       </div>
     </section>
 
+    <!-- TAB: MUST INDICATORS — MAIN HOME PAGE -->
+    <section id="tab-must" class="space-y-5">
+      <!-- Quick Year + Month Switcher on Main Page -->
+      <div class="card px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 no-print">
+        <div class="flex items-center gap-2 shrink-0 pr-2 sm:border-r border-slate-200">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700">
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-teal-600"></i> Year
+          </span>
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+            <button data-pick-year="2026" class="year-pill px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer">2026</button>
+            <button data-pick-year="2027" class="year-pill px-2 py-0.5 rounded-md text-[11px] font-bold cursor-pointer">2027</button>
+          </div>
+        </div>
+        <div id="mustMonthStrip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1"></div>
+      </div>
+      <div class="card p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center"><i data-lucide="star" class="w-4 h-4 text-amber-500"></i></span>
+            <h3 class="text-base font-bold text-slate-900">Must Indicators — Worldwide Standards Comparison</h3>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">Enter any indicator value below to immediately reveal a comparison diagram against all international organization standards.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <select id="mustFilterSelect" class="text-xs font-bold bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none cursor-pointer">
+            <option value="ALL">⭐ All Must Indicators (14 KPIs)</option>
+            <option value="smr">SMR (Mortality Ratio)</option>
+            <option value="total_deaths">Total Number of Deaths</option>
+            <option value="clabsi">CLABSI / Bacteremia</option>
+            <option value="cauti">CAUTI</option>
+            <option value="vap">VAP / VAE</option>
+            <option value="readmit">Unplanned Readmission (48h)</option>
+            <option value="unplanned_ext">Unplanned Extubation</option>
+            <option value="airway">Airway Accidents (No Benchmark)</option>
+            <option value="pressure_sore">Pressure Sores (Stage ≥ 2)</option>
+            <option value="line_comp">Line-Related Complications</option>
+            <option value="deterioration">Unexpected Deterioration</option>
+            <option value="alos">Average Length of Stay (ALOS)</option>
+            <option value="reintubation">Reintubation Rate (48h)</option>
+            <option value="after_hours">After-Hours / Out-of-Hours Discharge</option>
+            </select>
+          <div class="inline-flex items-center gap-1.5 no-print">
+            <button id="btnMustExportPng" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> PNG
+            </button>
+            <button id="btnMustExportJpeg" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold cursor-pointer">
+              <i data-lucide="image" class="w-3.5 h-3.5"></i> JPEG
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Simultaneous Org Comparison Cards -->
+      <div id="mustComparisonCards" class="space-y-4"></div>
+    </section>
+
     <!-- TAB: ANNUAL TRENDS (JAN–DEC LINE CHARTS) -->
     <section id="tab-trends" class="hidden space-y-5">
       <div class="card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -646,12 +738,96 @@
       </div>
     </section>
 
+    <!-- TAB: DEATH SUMMARY -->
+    <section id="tab-deaths" class="hidden space-y-5">
+      <div class="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Mortality &amp; Death Summary</h3>
+          <p id="deathsSubtitle" class="text-xs text-slate-500">Log ICU deaths per audit month with cause, category, and M&amp;M preventability review.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button id="btnSyncDeathCount" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer" title="Copy logged summary count into Total Number of Deaths indicator">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Sync Count → KPI
+          </button>
+          <button id="btnCopyDeathsBrief" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Brief
+          </button>
+          <button id="btnExportDeathsCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
+          </button>
+          <button id="btnAddDeath" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Death Summary
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Logged Summaries</p>
+          <p id="deathStatLogged" class="text-xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Total Deaths KPI</p>
+          <p id="deathStatKpi" class="text-xl font-bold text-rose-700 mt-0.5">—</p>
+        </div>
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Unexpected / Preventable</p>
+          <p id="deathStatUnexpected" class="text-xl font-bold text-amber-700 mt-0.5">0</p>
+        </div>
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Pending M&amp;M Review</p>
+          <p id="deathStatPending" class="text-xl font-bold text-slate-700 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <div id="deathsListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB: INCIDENTS LOG -->
+    <section id="tab-incidents" class="hidden space-y-5">
+      <div class="card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Safety &amp; Clinical Incidents Log</h3>
+          <p id="incidentsSubtitle" class="text-xs text-slate-500">Track adverse events and near misses separately from KPI charts, with one-click CAPA escalation.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <button id="btnExportIncidentsCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Export CSV
+          </button>
+          <button id="btnAddIncident" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Log Incident
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Total Incidents</p>
+          <p id="incStatTotal" class="text-xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Open / Under Review</p>
+          <p id="incStatOpen" class="text-xl font-bold text-amber-700 mt-0.5">0</p>
+        </div>
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">Severe / Sentinel</p>
+          <p id="incStatSevere" class="text-xl font-bold text-rose-700 mt-0.5">0</p>
+        </div>
+        <div class="card p-3.5">
+          <p class="text-[11px] font-semibold text-slate-500">CAPA Linked</p>
+          <p id="incStatCapa" class="text-xl font-bold text-teal-700 mt-0.5">0</p>
+        </div>
+      </div>
+
+      <div id="incidentsListContainer" class="space-y-3"></div>
+    </section>
+
     <!-- TAB: NABH ACTION PLAN / CAPA LOG -->
     <section id="tab-capa" class="hidden space-y-5">
       <div class="card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h3 class="text-base font-bold text-slate-900">NABH Corrective &amp; Preventive Action (CAPA) Log</h3>
-          <p id="capaSubtitle" class="text-xs text-slate-500">Document root cause, corrective action, owner, and target date for any Near or Gap indicator.</p>
+          <p id="capaSubtitle" class="text-xs text-slate-500">Document root cause, corrective action, owner, and target date for indicators and incidents.</p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btnExportCapaCsv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
@@ -659,7 +835,14 @@
           </button>
         </div>
       </div>
-      <div id="capaListContainer" class="space-y-3"></div>
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">Indicator CAPAs</h4>
+        <div id="capaListContainer" class="space-y-3"></div>
+      </div>
+      <div class="space-y-2 pt-2">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-amber-700 px-1">Incident CAPAs</h4>
+        <div id="incidentCapaListContainer" class="space-y-3"></div>
+      </div>
     </section>
 
     <!-- TAB 4: FULL REFERENCE GUIDE -->
@@ -668,7 +851,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Complete Global ICU Quality Indicator Reference</h3>
-            <p class="text-xs text-slate-500">All 13 organizations (83 indicators) with domain, measurement formula, and benchmark target.</p>
+            <p class="text-xs text-slate-500">All 13 organizations + Other Indicators (90 indicators) with domain, measurement formula, and benchmark target.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <select id="refOrgFilter" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none cursor-pointer"></select>
@@ -876,6 +1059,185 @@
     </div>
   </div>
 
+  <!-- Modal: Death Summary Editor -->
+  <div id="deathModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 id="deathModalTitle" class="text-sm font-bold text-slate-900">Add Death Summary</h3>
+          <p id="deathModalSub" class="text-[11px] text-slate-500">Audit month mortality record (saved locally in browser)</p>
+        </div>
+        <button type="button" id="btnCloseDeathModal" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="deathForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Age / Sex *</label>
+          <input id="deathAgeSex" type="text" required placeholder="e.g., 64 / M" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Date of Death</label>
+            <input id="deathDate" type="date" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">ICU Stay (days)</label>
+            <input id="deathLos" type="number" step="0.5" min="0" placeholder="e.g., 4" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Primary Diagnosis / Cause of Death *</label>
+          <input id="deathCause" type="text" required placeholder="e.g., Septic shock secondary to urosepsis" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500/30" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Category</label>
+            <select id="deathCategory" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+              <option value="Expected">Expected</option>
+              <option value="Unexpected">Unexpected</option>
+              <option value="Withdrawal / WLST">Withdrawal / WLST</option>
+              <option value="Brain Death">Brain Death</option>
+              <option value="Brought in Critical (< 24h)">Brought in Critical (&lt; 24h)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">M&amp;M Review Status</label>
+            <select id="deathReview" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500/30">
+              <option value="Pending Review">Pending Review</option>
+              <option value="Non-Preventable">Non-Preventable</option>
+              <option value="Potentially Preventable">Potentially Preventable</option>
+              <option value="Preventable">Preventable</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Clinical Summary / Key Learning Points</label>
+          <textarea id="deathSummary" rows="3" placeholder="Brief course, escalation timing, and M&M takeaways..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500/30"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnDeleteDeath" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btnCancelDeath" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Save Summary</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Incident Editor -->
+  <div id="incidentModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 id="incidentModalTitle" class="text-sm font-bold text-slate-900">Log Incident</h3>
+          <p class="text-[11px] text-slate-500">Clinical or patient-safety event (saved locally in browser)</p>
+        </div>
+        <button type="button" id="btnCloseIncidentModal" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="incidentForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Date</label>
+            <input id="incDate" type="date" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Age / Sex</label>
+            <input id="incPatient" type="text" placeholder="e.g., 58 / F" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/30" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Category</label>
+            <select id="incCategory" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+              <option value="Airway Accident">Airway Accident</option>
+              <option value="Unplanned Extubation">Unplanned Extubation</option>
+              <option value="Line-Related Complication">Line-Related Complication</option>
+              <option value="Pressure Sore">Pressure Sore</option>
+              <option value="Unexpected Deterioration">Unexpected Deterioration</option>
+              <option value="Reintubation">Reintubation</option>
+              <option value="Medication Error">Medication Error</option>
+              <option value="Fall">Fall</option>
+              <option value="Equipment Failure">Equipment Failure</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Severity</label>
+            <select id="incSeverity" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+              <option value="Near Miss">Near Miss</option>
+              <option value="No Harm / Minor">No Harm / Minor</option>
+              <option value="Moderate Harm">Moderate Harm</option>
+              <option value="Severe Harm / Sentinel">Severe Harm / Sentinel</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Event Description *</label>
+          <textarea id="incDesc" rows="2" required placeholder="What happened?" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/30"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Immediate Action Taken</label>
+          <textarea id="incAction" rows="2" placeholder="Stabilization / escalation steps..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500/30"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Status</label>
+          <select id="incStatus" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30">
+            <option value="Open">Open</option>
+            <option value="Under Review">Under Review</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnDeleteIncident" class="hidden text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Delete</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" id="btnCancelIncident" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">Save Incident</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Incident CAPA Editor -->
+  <div id="incidentCapaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-md p-5">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Incident CAPA Plan</h3>
+          <p id="incCapaModalSub" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" id="btnCloseIncCapa" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="incCapaForm" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Root Cause Analysis</label>
+          <textarea id="incCapaRootCause" rows="2" placeholder="Why did this incident happen?" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30"></textarea>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-700 mb-1">Corrective / Preventive Action</label>
+          <textarea id="incCapaAction" rows="2" placeholder="Steps to prevent recurrence..." class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30"></textarea>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Owner</label>
+            <input id="incCapaOwner" type="text" placeholder="e.g., Nursing Lead" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Target Date</label>
+            <input id="incCapaTargetDate" type="date" class="w-full text-xs border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <button type="button" id="btnDeleteIncCapa" class="text-xs font-semibold text-rose-600 hover:underline cursor-pointer">Clear CAPA</button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnCancelIncCapa" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer">Cancel</button>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">Save CAPA</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Modal: CAPA Editor -->
   <div id="capaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 sm:p-6">
@@ -939,7 +1301,8 @@
       { id: 'NICE', name: 'NICE', fullName: 'NICE — Netherlands', region: 'Netherlands', flag: '🇳🇱', color: '#db2777', desc: 'Dutch National Intensive Care Evaluation registry indicators.' },
       { id: 'CIHI', name: 'CIHI / CCIS', fullName: 'CIHI / CCIS — Canada', region: 'Canada', flag: '🇨🇦', color: '#be123c', desc: 'Canadian Critical Care Information System transfer, readmission, and SMR metrics.' },
       { id: 'JIPAD', name: 'JIPAD / JSICM', fullName: 'JIPAD / JSICM — Japan', region: 'Japan', flag: '🇯🇵', color: '#0f766e', desc: 'Japanese Intensive care PAtient Database severity-adjusted outcomes & early rehab.' },
-      { id: 'AMIB', name: 'AMIB / EPIMED', fullName: 'AMIB / EPIMED — Brazil', region: 'Brazil', flag: '🇧🇷', color: '#16a34a', desc: 'UTIs Brasileiras registry risk-adjusted via SAPS 3 and device-associated HAI metrics.' }
+      { id: 'AMIB', name: 'AMIB / EPIMED', fullName: 'AMIB / EPIMED — Brazil', region: 'Brazil', flag: '🇧🇷', color: '#16a34a', desc: 'UTIs Brasileiras registry risk-adjusted via SAPS 3 and device-associated HAI metrics.' },
+      { id: 'OTHER', name: 'Other Indicators', fullName: 'Other Indicators — Bedside & HOD Safety Metrics', region: 'Internal / Cross-Framework', flag: '🧩', color: '#0f766e', desc: 'Additional bedside safety indicators requested by HOD: line-related complications, airway accidents, pressure sores, unexpected deterioration, and reintubation.' }
     ];
 
     // Scoring types:
@@ -948,6 +1311,15 @@
     //   range:  min <= value <= max is 100%
     //   binary: select ('yes'=100, 'partial'=50, 'no'=0)
     const INDICATORS = [
+      // 0. Other Indicators — HOD Bedside Safety Metrics (5)
+      { id: 'hod_1', org: 'OTHER', name: '1. Line-Related Complications (Mechanical)', domain: 'Safety', formula: '(Mechanical/non-infectious line events: dislodgement, thrombosis, kinking, hematoma, extravasation ÷ Central/arterial line-days) × 1,000', targetText: 'No Benchmark', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 1.2' },
+      { id: 'hod_2', org: 'OTHER', name: '2. Airway Accidents (excl. Unplanned Extubation)', domain: 'Safety', formula: '(Tube blockage, cuff leak/rupture, ETT/trach malposition, failed/delayed airway event ÷ Ventilator-days) × 100', targetText: 'No Benchmark', type: 'nobench', unit: '/100v', target: null, step: 0.1, placeholder: 'e.g., 0.5' },
+      { id: 'hod_3', org: 'OTHER', name: '3. Pressure Sores (Stage ≥ 2)', domain: 'Safety', formula: '(New ICU-acquired Stage ≥ 2 pressure injuries ÷ At-risk ICU patients) × 100', targetText: '< 2.0% (NABH) / 3–11% (ISCCM)', type: 'lower', unit: '%', target: 2.0, max: 100, step: 0.1, placeholder: 'e.g., 1.5' },
+      { id: 'hod_4', org: 'OTHER', name: '4. Unexpected Deterioration', domain: 'Safety', formula: '(Unplanned arrest or acute unexpected clinical escalation ÷ Total patient-days) × 1,000', targetText: 'No Benchmark', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 0.8' },
+      { id: 'hod_5', org: 'OTHER', name: '5. Reintubation Rate (48 hrs)', domain: 'Outcome', formula: '(Unplanned reintubations within 48 hrs of planned extubation ÷ Total planned extubations) × 100', targetText: 'No Benchmark', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 6.5' },
+      { id: 'hod_6', org: 'OTHER', name: '6. Average Length of Stay (ALOS)', domain: 'Operational', formula: 'Total ICU patient-days ÷ Total ICU discharges/admissions in the period (days)', targetText: 'No Benchmark (raw days; LOS ratio < 1.0)', type: 'nobench', unit: 'days', target: null, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'hod_7', org: 'OTHER', name: '7. Total Number of Deaths', domain: 'Mortality', formula: 'Total absolute number of ICU deaths during the audit month (count)', targetText: 'No Benchmark (raw count; see SMR < 1.0)', type: 'nobench', unit: 'deaths', target: null, step: 1, placeholder: 'e.g., 8' },
+
       // 1. DIVI (10)
       { id: 'divi_1', org: 'DIVI', name: 'QI I: Daily Multiprofessional Rounds', domain: 'Process', formula: '% of patient-days with a documented interprofessional round and written daily therapy goals', targetText: '100% of patient-days (≥ 1 round / 24 hrs)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '0–100' },
       { id: 'divi_2', org: 'DIVI', name: 'QI II: Sedation, Analgesia & Delirium (PAD)', domain: 'Process', formula: 'Validated scoring (RASS, NRS/BPS/CPOT, CAM-ICU/ICDSC) performed every 8 hours', targetText: '≥ 2 documented / 24 hrs; RASS −1 to +1, pain ≤ 3, CAM-ICU = 0', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: '% compliant days' },
@@ -1098,7 +1470,7 @@
     let state = {
       hospitals: [],
       activeHospitalId: null,
-      activeTab: 'overview',
+      activeTab: 'must',
       entryOrgId: 'ANZICS',
       compareIds: [],
       activeYear: 2026,
@@ -1171,6 +1543,12 @@
         return { entered: false, score: null, status: 'empty', label: 'Not Entered' };
       }
 
+      if (ind.type === 'nobench') {
+        const v = Number(rawVal);
+        if (Number.isNaN(v)) return { entered: false, score: null, status: 'empty', label: 'Not Entered' };
+        return { entered: true, score: null, status: 'nobench', label: 'No Benchmark' };
+      }
+
       if (ind.type === 'binary') {
         if (rawVal === 'yes') return { entered: true, score: 100, status: 'met', label: 'Meets Target' };
         if (rawVal === 'partial') return { entered: true, score: 50, status: 'near', label: 'Partial' };
@@ -1229,12 +1607,15 @@
         const res = scoreIndicator(ind, hospital.values[ind.id]);
         if (res.entered) {
           entered++;
-          sum += res.score;
-          if (res.status === 'met') met++;
-          else if (res.status === 'near') near++;
-          else alert++;
+          if (res.score !== null) {
+            sum += res.score;
+            if (res.status === 'met') met++;
+            else if (res.status === 'near') near++;
+            else alert++;
+          }
         }
       });
+      const scoredCount = met + near + alert;
       return {
         orgId,
         total: inds.length,
@@ -1242,7 +1623,7 @@
         met,
         near,
         alert,
-        avg: entered > 0 ? Math.round(sum / entered) : null
+        avg: scoredCount > 0 ? Math.round(sum / scoredCount) : null
       };
     }
 
@@ -1254,7 +1635,7 @@
           entered++;
           if (res.status === 'met') met++;
           else if (res.status === 'near') near++;
-          else alert++;
+          else if (res.status === 'alert') alert++;
         }
       });
       const orgStats = ORGANIZATIONS.map(o => computeOrgStats(hospital, o.id));
@@ -1834,6 +2215,8 @@
       if (ov) ov.innerHTML = html;
       const en = document.getElementById('entryMonthStrip');
       if (en) en.innerHTML = html;
+      const ms = document.getElementById('mustMonthStrip');
+      if (ms) ms.innerHTML = html;
     }
 
     function renderOverview() {
@@ -2000,7 +2383,7 @@
               <button type="button" data-open-capa="${ind.id}" title="Add or view NABH CAPA action plan" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${(hosp.capa && hosp.capa[ind.id]) ? 'bg-amber-50 text-amber-800 border-amber-300' : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'}">${(hosp.capa && hosp.capa[ind.id]) ? 'CAPA ✓' : 'CAPA'}</button>
               ${controlHtml}
               <span id="status-${ind.id}" class="w-24 text-center text-[11px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${badgeCls}">
-                ${res.entered ? `${res.score}% · ${res.status === 'met' ? 'Met' : res.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered'}
+                ${res.status === 'nobench' ? 'No Benchmark' : res.entered ? `${res.score}% · ${res.status === 'met' ? 'Met' : res.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered'}
               </span>
             </div>
           </div>
@@ -2090,15 +2473,29 @@
       }).join('');
     }
 
+    function populateAllOrgsMenu() {
+      const list = document.getElementById('allOrgsMenuList');
+      if (!list) return;
+      list.innerHTML = ORGANIZATIONS.map(o => `
+        <button data-jump-org="${o.id}" class="w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 flex items-center justify-between gap-2 cursor-pointer">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="text-sm leading-none">${o.flag}</span>
+            <span class="truncate">${escapeHtml(o.name)}</span>
+          </span>
+          <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(o.region)}</span>
+        </button>
+      `).join('');
+    }
+
     function populateRefOrgFilter() {
       const sel = document.getElementById('refOrgFilter');
-      sel.innerHTML = `<option value="ALL">All 13 Organizations (83 Indicators)</option>` +
+      sel.innerHTML = `<option value="ALL">All 14 Frameworks (88 Indicators)</option>` +
         ORGANIZATIONS.map(o => `<option value="${o.id}">${o.flag} ${escapeHtml(o.fullName)}</option>`).join('');
     }
 
     function switchTab(tabName) {
       state.activeTab = tabName;
-      ['overview', 'entry', 'compare', 'trends', 'capa', 'reference'].forEach(t => {
+      ['overview', 'entry', 'compare', 'must', 'trends', 'deaths', 'incidents', 'capa', 'reference'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -2108,7 +2505,10 @@
       if (tabName === 'overview') renderOverview();
       else if (tabName === 'entry') renderEntryView();
       else if (tabName === 'compare') renderCompareView();
+      else if (tabName === 'must') renderMustView();
       else if (tabName === 'trends') renderTrendsView();
+      else if (tabName === 'deaths') renderDeathsView();
+      else if (tabName === 'incidents') renderIncidentsView();
       else if (tabName === 'capa') renderCapaView();
       else if (tabName === 'reference') renderReferenceTable();
       lucide.createIcons();
@@ -2119,7 +2519,10 @@
       if (state.activeTab === 'overview') renderOverview();
       else if (state.activeTab === 'entry') renderEntryView();
       else if (state.activeTab === 'compare') renderCompareView();
+      else if (state.activeTab === 'must') renderMustView();
       else if (state.activeTab === 'trends') renderTrendsView();
+      else if (state.activeTab === 'deaths') renderDeathsView();
+      else if (state.activeTab === 'incidents') renderIncidentsView();
       else if (state.activeTab === 'capa') renderCapaView();
       else if (state.activeTab === 'reference') renderReferenceTable();
       lucide.createIcons();
@@ -2466,7 +2869,7 @@
       let curY = headerH + 10;
       ctx.fillStyle = '#0f172a';
       ctx.font = '700 13px Inter, Arial, sans-serif';
-      ctx.fillText('1. ORGANIZATION-WISE BENCHMARK SUMMARY (ALL 13 FRAMEWORKS)', pad, curY);
+      ctx.fillText('1. ORGANIZATION-WISE BENCHMARK SUMMARY (ALL 14 FRAMEWORKS)', pad, curY);
       curY += 22;
 
       const colX = {
@@ -2607,7 +3010,7 @@
       ctx.fillText('Note: Organization scores reflect entered indicators only. Any blank indicator is explicitly labeled "Not Entered".', pad, fy);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '400 10px Inter, Arial, sans-serif';
-      ctx.fillText('Sindhu Hospital, Hyderabad  ·  Exclusive ICU Quality Audit Portal  ·  Order: ANZICS → ISCCM → Others', pad, fy + 16);
+      ctx.fillText('Sindhu Hospital, Hyderabad  ·  Exclusive ICU Quality Audit Portal  ·  Order: ANZICS → ISCCM → DIVI → Others → Other Indicators', pad, fy + 16);
 
       const dataUrl = canvas.toDataURL('image/png');
       try {
@@ -2702,7 +3105,7 @@
       // Footer
       ctx.fillStyle = '#94a3b8';
       ctx.font = '400 11px Inter, Arial, sans-serif';
-      ctx.fillText('Department of Critical Care Medicine · Benchmarked vs. 13 international frameworks (ANZICS → ISCCM → others)', pad, headerH + canvas.height + 12);
+      ctx.fillText('Department of Critical Care Medicine · Benchmarked vs. 13 global frameworks + Other Indicators (ANZICS → ISCCM → others)', pad, headerH + canvas.height + 12);
 
       const dataUrl = tmp.toDataURL('image/png');
       try {
@@ -2738,6 +3141,440 @@
     // =========================================================================
     // 8. EVENT BINDINGS
     // =========================================================================
+    // Curated "Must Indicators" cross-walked simultaneously against all worldwide org standards
+    const MUST_INDICATORS = [
+      {
+        key: 'smr',
+        title: 'Standardized Mortality Ratio (SMR)',
+        direction: 'lower',
+        unit: 'ratio',
+        primaryIds: ['anz_1', 'isccm_1', 'cdc_7', 'esicm_6', 'icn_1', 'nice_1', 'jipad_1', 'amib_1'],
+        standards: [
+          { org: 'ANZICS CORE', target: '< 1.0 (ANZROD)', indId: 'anz_1', chartOk: true },
+          { org: 'ISCCM & NABH', target: '< 1.0 (APACHE II/IV)', indId: 'isccm_1', chartOk: true },
+          { org: 'CDC / NHSN & TJC', target: '< 1.0 (APACHE / VPS)', indId: 'cdc_7', chartOk: true },
+          { org: 'ESICM', target: '< 1.0 (audited)', indId: 'esicm_6', chartOk: true },
+          { org: 'ICNARC & GPICS', target: '< 1.0 (ICNARC)', indId: 'icn_1', chartOk: true },
+          { org: 'NICE (NL)', target: '< 1.0 (APACHE IV)', indId: 'nice_1', chartOk: true },
+          { org: 'JIPAD (Japan)', target: '< 1.0 (APACHE III)', indId: 'jipad_1', chartOk: true },
+          { org: 'AMIB / EPIMED', target: '< 1.0 (SAPS 3)', indId: 'amib_1', chartOk: true }
+        ],
+        relatedNote: ''
+      },
+      {
+        key: 'total_deaths',
+        title: 'Total Number of Deaths',
+        direction: 'lower',
+        unit: 'deaths',
+        noBenchmark: true,
+        primaryIds: ['hod_7'],
+        standards: [],
+        relatedNote: 'Raw monthly death count — no universal global cap (depends on bed count & case-mix). Track alongside SMR < 1.0 and log details in the Death Summary tab.'
+      },
+      {
+        key: 'clabsi',
+        title: 'CLABSI Rate',
+        direction: 'lower',
+        unit: '/1k line-days',
+        primaryIds: ['anz_5', 'isccm_5', 'esicm_8', 'sem_3'],
+        standards: [
+          { org: 'ANZICS CORE', target: '< 1.0 / 1k line-days', indId: 'anz_5', chartOk: true },
+          { org: 'ESICM', target: '< 2.0 / 1k line-days', indId: 'esicm_8', chartOk: true },
+          { org: 'ISCCM & NABH', target: '< 2.5 / 1k line-days', indId: 'isccm_5', chartOk: true },
+          { org: 'SEMICYUC', target: '< 3.0 / 1k (composite)', indId: 'sem_3', chartOk: true }
+        ],
+        relatedNote: 'Different-unit standards: CDC/NHSN uses SIR < 1.0 · ICNARC tracks ICU-acquired bacteremia < 1.5–2.0 / 1,000 patient-days.'
+      },
+      {
+        key: 'cauti',
+        title: 'CAUTI Rate',
+        direction: 'lower',
+        unit: '/1k cath-days',
+        primaryIds: ['isccm_6', 'sem_3'],
+        standards: [
+          { org: 'ISCCM & NABH', target: '< 3.5 / 1k cath-days', indId: 'isccm_6', chartOk: true },
+          { org: 'SEMICYUC', target: '< 3.0 / 1k (composite)', indId: 'sem_3', chartOk: true }
+        ],
+        relatedNote: 'Different-unit standard: CDC/NHSN uses CAUTI SIR < 1.0.'
+      },
+      {
+        key: 'vap',
+        title: 'VAP Rate',
+        direction: 'lower',
+        unit: '/1k vent-days',
+        primaryIds: ['isccm_7', 'sem_3'],
+        standards: [
+          { org: 'ISCCM & NABH', target: '< 5.0 / 1k vent-days', indId: 'isccm_7', chartOk: true },
+          { org: 'SEMICYUC', target: '< 3.0 / 1k (composite)', indId: 'sem_3', chartOk: true }
+        ],
+        relatedNote: 'Different-unit standard: CDC/NHSN uses VAE/PedVAE SIR < 1.0.'
+      },
+      {
+        key: 'readmit',
+        title: 'Unplanned ICU Readmission (48 hrs)',
+        direction: 'lower',
+        unit: '%',
+        primaryIds: ['anz_2', 'isccm_3', 'esicm_7', 'icn_4', 'cihi_2'],
+        standards: [
+          { org: 'ANZICS CORE', target: '< 4.0%', indId: 'anz_2', chartOk: true },
+          { org: 'ICNARC & GPICS', target: '< 4.0%', indId: 'icn_4', chartOk: true },
+          { org: 'ISCCM & NABH', target: '< 4.5%', indId: 'isccm_3', chartOk: true },
+          { org: 'ESICM', target: '< 4.5%', indId: 'esicm_7', chartOk: true },
+          { org: 'CIHI / CCIS', target: '< 4.5%', indId: 'cihi_2', chartOk: true }
+        ],
+        relatedNote: ''
+      },
+      {
+        key: 'unplanned_ext',
+        title: 'Unplanned Extubation',
+        direction: 'lower',
+        unit: '/100 vent-days',
+        primaryIds: ['esicm_9'],
+        standards: [
+          { org: 'ESICM', target: '< 1.5 / 100 vent-days', indId: 'esicm_9', chartOk: true }
+        ],
+        relatedNote: 'ISCCM/NABH also cites < 10–15% of total extubations (equivalent to < 1–2 / 100 vent-days).'
+      },
+      {
+        key: 'airway',
+        title: 'Airway Accidents (excl. Unplanned Extubation)',
+        direction: 'lower',
+        unit: '/100 vent-days',
+        noBenchmark: true,
+        primaryIds: ['hod_2'],
+        standards: [],
+        relatedNote: 'No Benchmark — tracked separately from Unplanned Extubation; covers tube blockage, cuff leak/rupture, ETT/trach malposition, or delayed/failed airway events.'
+      },
+      {
+        key: 'pressure_sore',
+        title: 'Pressure Sores (Stage ≥ 2)',
+        direction: 'lower',
+        unit: '%',
+        primaryIds: ['hod_3', 'isccm_11'],
+        standards: [
+          { org: 'ISCCM & NABH', target: '< 2.0% (NABH)', indId: 'isccm_11', chartOk: true }
+        ],
+        relatedNote: 'ISCCM broader published range is 3–11%; NABH accreditation target is < 2.0%.'
+      },
+      {
+        key: 'line_comp',
+        title: 'Line-Related Complications (Mechanical)',
+        direction: 'lower',
+        unit: '/1k line-days',
+        noBenchmark: true,
+        primaryIds: ['hod_1'],
+        standards: [],
+        relatedNote: 'No Benchmark — global registries track infectious line events (CLABSI) separately; mechanical events are logged under adverse event reporting.'
+      },
+      {
+        key: 'deterioration',
+        title: 'Unexpected Deterioration',
+        direction: 'lower',
+        unit: '/1k pt-days',
+        noBenchmark: true,
+        primaryIds: ['hod_4'],
+        standards: [],
+        relatedNote: 'No Benchmark — SSC tracks NEWS2 early warning screening (100% process); registries track 48h unplanned readmissions.'
+      },
+      {
+        key: 'reintubation',
+        title: 'Reintubation Rate (48 hrs)',
+        direction: 'lower',
+        unit: '%',
+        noBenchmark: true,
+        primaryIds: ['hod_5'],
+        standards: [],
+        relatedNote: 'No Benchmark from listed organizations — DIVI QI IV and SCCM ABCDEF Element B track daily SBT screening (process metric).'
+      },
+      {
+        key: 'after_hours',
+        title: 'After-Hours / Out-of-Hours Discharge',
+        direction: 'lower',
+        unit: '%',
+        primaryIds: ['anz_3', 'icn_3'],
+        standards: [
+          { org: 'ICNARC & GPICS', target: '< 5.0% (22:00–07:00)', indId: 'icn_3', chartOk: true },
+          { org: 'ANZICS CORE', target: '< 15.0% (18:00–06:00)', indId: 'anz_3', chartOk: true }
+        ],
+        relatedNote: ''
+      },
+      {
+        key: 'alos',
+        title: 'Average Length of Stay (ALOS)',
+        direction: 'lower',
+        unit: 'days',
+        noBenchmark: true,
+        primaryIds: ['hod_6'],
+        standards: [],
+        relatedNote: 'No Benchmark for raw unadjusted ICU days (depends on case-mix); CDC/APACHE/VPS and NICE track risk-adjusted Observed ÷ Predicted LOS ratio < 1.0.'
+      }
+    ];
+
+    const mustCharts = {};
+
+    function getMustValue(h, m) {
+      for (const id of m.primaryIds) {
+        const v = h.values[id];
+        if (v !== undefined && v !== null && v !== '') return v;
+      }
+      return '';
+    }
+
+    function setMustValue(h, m, valStr) {
+      // Sync single entered value across all linked indicator IDs of that KPI (skipping binary items)
+      m.primaryIds.forEach(id => {
+        const ind = INDICATORS.find(i => i.id === id);
+        if (!ind || ind.type === 'binary') return;
+        if (valStr === '') delete h.values[id];
+        else h.values[id] = Number(valStr);
+      });
+    }
+
+    function extractNumericTarget(ind) {
+      if (!ind) return null;
+      if (ind.type === 'binary') return null;
+      return typeof ind.target === 'number' ? ind.target : null;
+    }
+
+    function getMustVerdict(m, val) {
+      if (val === '' || val === undefined || val === null) {
+        return { entered: false, cls: 'badge-empty', text: 'Not Entered', barColor: '#94a3b8' };
+      }
+      if (m.noBenchmark) {
+        return { entered: true, cls: 'badge-empty', text: 'No Benchmark', barColor: '#64748b' };
+      }
+      const primaryInd = INDICATORS.find(i => i.id === m.primaryIds[0]);
+      if (!primaryInd) return { entered: true, cls: 'badge-empty', text: 'Entered', barColor: '#0d9488' };
+      const r = scoreIndicator(primaryInd, val);
+      if (r.status === 'met') return { entered: true, cls: 'badge-met', text: 'Meets Target', barColor: '#10b981' };
+      if (r.status === 'near') return { entered: true, cls: 'badge-near', text: 'Near Target', barColor: '#f59e0b' };
+      return { entered: true, cls: 'badge-alert', text: m.direction === 'lower' ? 'Above Target' : 'Below Target', barColor: '#ef4444' };
+    }
+
+    function renderMustChartForItem(m, h) {
+      if (m.noBenchmark) return;
+      const canvas = document.getElementById(`must-chart-${m.key}`);
+      if (!canvas) return;
+      if (mustCharts[m.key]) { mustCharts[m.key].destroy(); mustCharts[m.key] = null; }
+
+      const val = getMustValue(h, m);
+      if (val === '') return;
+      const numVal = Number(val);
+
+      const verdict = getMustVerdict(m, val);
+      const labels = ['Sindhu Hospital'];
+      const data = [numVal];
+      const colors = [verdict.barColor];
+
+      m.standards.forEach(st => {
+        if (!st.chartOk) return;
+        const ind = INDICATORS.find(i => i.id === st.indId);
+        const tgt = extractNumericTarget(ind);
+        if (tgt !== null) {
+          labels.push(st.org);
+          data.push(tgt);
+          colors.push('#cbd5e1');
+        }
+      });
+
+      mustCharts[m.key] = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: m.unit,
+            data,
+            backgroundColor: colors,
+            borderRadius: 6,
+            barPercentage: 0.68
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          layout: { padding: { right: 42 } },
+          scales: {
+            x: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
+            y: { grid: { display: false }, ticks: { autoSkip: false, font: { size: 11, weight: '600' }, color: '#334155' } }
+          },
+          plugins: {
+            legend: { display: false },
+            barValueLabels: {
+              enabled: true,
+              horizontal: true,
+              enteredFlags: data.map(() => true),
+              customLabels: data.map((v, idx) => idx === 0 ? `${v} ${m.unit}` : `Target ${v}`)
+            },
+            tooltip: {
+              callbacks: {
+                label: c => c.dataIndex === 0 ? ` Sindhu Hospital: ${c.raw} ${m.unit}` : ` Benchmark: ${c.raw} ${m.unit}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderMustView() {
+      const h = getActiveHospital();
+      const filterKey = document.getElementById('mustFilterSelect').value || 'ALL';
+      const items = filterKey === 'ALL' ? MUST_INDICATORS : MUST_INDICATORS.filter(m => m.key === filterKey);
+      const wrap = document.getElementById('mustComparisonCards');
+
+      // Destroy previous mini charts cleanly
+      Object.keys(mustCharts).forEach(k => { if (mustCharts[k]) { mustCharts[k].destroy(); delete mustCharts[k]; } });
+
+      wrap.innerHTML = items.map(m => {
+        const val = getMustValue(h, m);
+        const hasVal = val !== '';
+        const chartH = Math.max(150, (m.standards.length + 1) * 32);
+
+        return `
+          <div class="card p-4 sm:p-5 transition">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="text-amber-500 text-base leading-none shrink-0">★</span>
+                <h4 class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(m.title)}</h4>
+              </div>
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="flex items-center gap-1.5">
+                  <input data-must-input="${m.key}" type="number" step="any" min="0" value="${escapeHtml(String(val))}" placeholder="Enter value" class="must-val-input w-28 sm:w-32 text-sm font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+                  <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${escapeHtml(m.unit)}</span>
+                </div>
+                <span id="must-pill-${m.key}" class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${getMustVerdict(m, val).cls}">${getMustVerdict(m, val).text}</span>
+              </div>
+            </div>
+
+            <div id="must-diagram-wrap-${m.key}" class="${hasVal ? 'mt-4 pt-4 border-t border-slate-100' : 'hidden'}">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-500 mb-2">
+                <span class="font-semibold text-slate-700">Same-unit benchmark (${escapeHtml(m.unit)} · ${m.direction === 'lower' ? 'lower is better' : 'higher is better'})</span>
+                <span class="inline-flex items-center gap-3 flex-wrap">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Meets</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> Gap</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span> Target</span>
+                </span>
+              </div>
+              ${m.noBenchmark
+                ? `<div class="py-3 px-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs font-semibold text-slate-600 flex items-center justify-between gap-2"><span>Sindhu Hospital: <strong id="must-nobench-val-${m.key}" class="text-slate-900">${escapeHtml(String(val))} ${escapeHtml(m.unit)}</strong></span><span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">No Benchmark</span></div>`
+                : `<div class="relative w-full" style="height:${chartH}px"><canvas id="must-chart-${m.key}"></canvas></div>`
+              }
+              ${m.relatedNote ? `<p class="mt-2.5 text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">${escapeHtml(m.relatedNote)}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Draw live comparison diagrams ONLY for entered indicators
+      items.forEach(m => {
+        if (getMustValue(h, m) !== '') renderMustChartForItem(m, h);
+      });
+    }
+
+    function downloadMustComparisonPng(format = 'png') {
+      const h = getActiveHospital();
+      const filterKey = document.getElementById('mustFilterSelect').value || 'ALL';
+      const items = filterKey === 'ALL' ? MUST_INDICATORS : MUST_INDICATORS.filter(m => m.key === filterKey);
+
+      let totalRows = 0;
+      items.forEach(m => {
+        totalRows += 1 + Math.max(1, m.standards.length);
+      });
+
+      const W = 1120, pad = 36, rowH = 34, headerH = 104, footerH = 44;
+      const H = headerH + items.length * 14 + totalRows * rowH + footerH + 16;
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, 88);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(0, 0, W, 5);
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillStyle = '#fcd34d'; ctx.font = '700 11px Inter, Arial, sans-serif';
+      ctx.fillText('SINDHU HOSPITAL, HYDERABAD  ·  MUST INDICATORS COMPARISON', pad, 18);
+      ctx.fillStyle = '#ffffff'; ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.fillText(filterKey === 'ALL' ? 'All Must Indicators vs. Global Organization Standards' : items[0].title, pad, 38);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px Inter, Arial, sans-serif';
+      ctx.fillText(`Audit Month: ${h.name}   ·   Blank = "Not Entered"   ·   Missing standard = "No Benchmark"`, pad, 66);
+
+      let y = headerH;
+      items.forEach(m => {
+        const val = getMustValue(h, m);
+        const hasVal = val !== '';
+        const verdict = getMustVerdict(m, val);
+
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(pad, y, W - pad * 2, rowH);
+        ctx.fillStyle = '#0f172a'; ctx.font = '700 12px Inter, Arial, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`★  ${m.title} (${m.unit})`, pad + 12, y + rowH / 2);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = hasVal ? '#0f172a' : '#64748b';
+        ctx.font = hasVal ? '700 11.5px Inter, Arial, sans-serif' : '500 11px Inter, Arial, sans-serif';
+        ctx.fillText(hasVal ? `Sindhu: ${val} ${m.unit}  ·  ${verdict.text}` : 'Not Entered', W - pad - 12, y + rowH / 2);
+        ctx.textAlign = 'left';
+        y += rowH;
+
+        if (m.noBenchmark || m.standards.length === 0) {
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(pad, y, W - pad * 2, rowH);
+          ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(pad, y, W - pad * 2, rowH);
+          ctx.fillStyle = '#64748b'; ctx.font = '600 11px Inter, Arial, sans-serif';
+          ctx.fillText('No Benchmark published by listed organizations', pad + 12, y + rowH / 2);
+          ctx.fillStyle = hasVal ? '#0f172a' : '#94a3b8';
+          ctx.font = hasVal ? '700 11.5px Inter, Arial, sans-serif' : '500 11px Inter, Arial, sans-serif';
+          ctx.fillText(hasVal ? `${val} ${m.unit}` : 'Not Entered', pad + 720, y + rowH / 2);
+          ctx.fillStyle = '#64748b'; ctx.font = '700 10.5px Inter, Arial, sans-serif';
+          ctx.fillText(hasVal ? 'No Benchmark' : 'Not Entered', pad + 885, y + rowH / 2);
+          y += rowH;
+        } else {
+          m.standards.forEach((st, idx) => {
+            const ind = INDICATORS.find(i => i.id === st.indId);
+            const r = hasVal && ind ? scoreIndicator(ind, val) : { entered: false, status: 'empty' };
+            ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+            ctx.fillRect(pad, y, W - pad * 2, rowH);
+            ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(pad, y, W - pad * 2, rowH);
+            ctx.fillStyle = '#0f172a'; ctx.font = '600 11px Inter, Arial, sans-serif';
+            ctx.fillText(st.org, pad + 12, y + rowH / 2);
+            ctx.fillStyle = '#0f766e'; ctx.font = '500 10.5px Inter, Arial, sans-serif';
+            ctx.fillText(st.target, pad + 265, y + rowH / 2);
+            ctx.fillStyle = hasVal ? '#0f172a' : '#94a3b8';
+            ctx.font = hasVal ? '700 11.5px Inter, Arial, sans-serif' : '500 11px Inter, Arial, sans-serif';
+            ctx.fillText(hasVal ? `${val} ${m.unit}` : 'Not Entered', pad + 720, y + rowH / 2);
+            ctx.fillStyle = hasVal ? scoreColor(r.score) : '#64748b';
+            ctx.font = '700 10.5px Inter, Arial, sans-serif';
+            ctx.fillText(hasVal ? `${r.status === 'met' ? 'Meets' : r.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered', pad + 885, y + rowH / 2);
+            y += rowH;
+          });
+        }
+        y += 14;
+      });
+
+      ctx.fillStyle = '#94a3b8'; ctx.font = '400 10px Inter, Arial, sans-serif';
+      ctx.fillText('Sindhu Hospital, Hyderabad  ·  Department of Critical Care Medicine  ·  Exclusive ICU Quality Audit Portal', pad, H - 24);
+
+      const isJpeg = format === 'jpeg';
+      const mime = isJpeg ? 'image/jpeg' : 'image/png';
+      const ext = isJpeg ? 'jpg' : 'png';
+      const dataUrl = isJpeg ? canvas.toDataURL(mime, 0.92) : canvas.toDataURL(mime);
+      try {
+        const a = document.createElement('a');
+        a.download = `sindhu_hospital_must_indicators_${h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.${ext}`;
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) { /* preview modal handles save */ }
+      openExportImageModal(`Must Indicators Comparison — ${h.name} (${ext.toUpperCase()})`, dataUrl);
+    }
+
     let activeCalcIndId = null;
     let activeCapaIndId = null;
 
@@ -2897,6 +3734,152 @@
       }).join('');
     }
 
+
+    let activeDeathId = null;
+    let activeIncidentId = null;
+    let activeIncCapaId = null;
+
+    function ensureDeaths(h) { if (!Array.isArray(h.deaths)) h.deaths = []; return h.deaths; }
+    function ensureIncidents(h) { if (!Array.isArray(h.incidents)) h.incidents = []; return h.incidents; }
+
+    function renderDeathsView() {
+      const h = getActiveHospital();
+      const list = ensureDeaths(h);
+      document.getElementById('deathsSubtitle').textContent = `Active Month: ${h.name} — Log ICU deaths with cause, category, and M&M preventability review.`;
+      document.getElementById('deathStatLogged').textContent = String(list.length);
+      const kpiVal = h.values && h.values['hod_7'];
+      document.getElementById('deathStatKpi').textContent = (kpiVal !== undefined && kpiVal !== null && kpiVal !== '') ? `${kpiVal} deaths` : 'Not Entered';
+      document.getElementById('deathStatUnexpected').textContent = String(list.filter(d => d.category === 'Unexpected' || d.review === 'Preventable' || d.review === 'Potentially Preventable').length);
+      document.getElementById('deathStatPending').textContent = String(list.filter(d => !d.review || d.review === 'Pending Review').length);
+
+      const container = document.getElementById('deathsListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="card p-8 text-center text-xs text-slate-500">No death summaries logged for <strong>${escapeHtml(h.name)}</strong> yet. Click <strong>+ Add Death Summary</strong> to record a case.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(d => {
+        const catCls = d.category === 'Unexpected' ? 'bg-rose-100 text-rose-800' : d.category === 'Brain Death' ? 'bg-purple-100 text-purple-800' : 'bg-slate-100 text-slate-700';
+        const revCls = d.review === 'Preventable' ? 'bg-rose-100 text-rose-800' : d.review === 'Potentially Preventable' ? 'bg-amber-100 text-amber-800' : d.review === 'Non-Preventable' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `
+          <div class="card p-4 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(d.ageSex || 'Age / Sex not set')}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${catCls}">${escapeHtml(d.category || 'Expected')}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${revCls}">${escapeHtml(d.review || 'Pending Review')}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800">${escapeHtml(d.cause)}</p>
+              <p class="text-[11px] text-slate-500">
+                ${d.date ? `Date: <strong>${escapeHtml(d.date)}</strong>` : 'Date not set'}
+                ${d.los !== '' && d.los !== undefined && d.los !== null ? ` · ICU Stay: <strong>${escapeHtml(d.los)} days</strong>` : ''}
+              </p>
+              ${d.summary ? `<p class="text-[11px] text-slate-600 bg-slate-50 border border-slate-100 rounded-lg p-2.5">${escapeHtml(d.summary)}</p>` : ''}
+            </div>
+            <button data-edit-death="${escapeHtml(d.id)}" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openDeathModal(id = null) {
+      activeDeathId = id;
+      const h = getActiveHospital();
+      const list = ensureDeaths(h);
+      const d = id ? list.find(x => x.id === id) : null;
+      document.getElementById('deathModalTitle').textContent = d ? 'Edit Death Summary' : 'Add Death Summary';
+      document.getElementById('deathModalSub').textContent = `${h.name} mortality record (saved locally in browser)`;
+      document.getElementById('deathAgeSex').value = d ? (d.ageSex || '') : '';
+      document.getElementById('deathDate').value = d ? (d.date || '') : '';
+      document.getElementById('deathLos').value = d ? (d.los ?? '') : '';
+      document.getElementById('deathCause').value = d ? (d.cause || '') : '';
+      document.getElementById('deathCategory').value = d ? (d.category || 'Expected') : 'Expected';
+      document.getElementById('deathReview').value = d ? (d.review || 'Pending Review') : 'Pending Review';
+      document.getElementById('deathSummary').value = d ? (d.summary || '') : '';
+      document.getElementById('btnDeleteDeath').classList.toggle('hidden', !d);
+      document.getElementById('deathModal').classList.remove('hidden');
+    }
+
+    function renderIncidentsView() {
+      const h = getActiveHospital();
+      const list = ensureIncidents(h);
+      document.getElementById('incidentsSubtitle').textContent = `Active Month: ${h.name} — Log clinical safety events separately from KPI benchmarks, with one-click CAPA escalation.`;
+      document.getElementById('incStatTotal').textContent = String(list.length);
+      document.getElementById('incStatOpen').textContent = String(list.filter(i => i.status !== 'Closed').length);
+      document.getElementById('incStatSevere').textContent = String(list.filter(i => i.severity === 'Severe Harm / Sentinel').length);
+      document.getElementById('incStatCapa').textContent = String(list.filter(i => i.capa && (i.capa.rootCause || i.capa.action)).length);
+
+      const container = document.getElementById('incidentsListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="card p-8 text-center text-xs text-slate-500">No incidents logged for <strong>${escapeHtml(h.name)}</strong> yet. Click <strong>+ Log Incident</strong> to record an event.</div>`;
+        return;
+      }
+      container.innerHTML = list.map(inc => {
+        const sevCls = inc.severity === 'Severe Harm / Sentinel' ? 'bg-rose-100 text-rose-800' : inc.severity === 'Moderate Harm' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700';
+        const stCls = inc.status === 'Closed' ? 'bg-emerald-100 text-emerald-800' : inc.status === 'Under Review' ? 'bg-blue-100 text-blue-800' : 'bg-amber-50 text-amber-800 border border-amber-200';
+        const c = inc.capa;
+        return `
+          <div class="card p-4 flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+            <div class="space-y-1.5 min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-bold text-slate-900">${escapeHtml(inc.category)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${sevCls}">${escapeHtml(inc.severity)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${stCls}">${escapeHtml(inc.status || 'Open')}</span>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                ${inc.date ? `Date: <strong>${escapeHtml(inc.date)}</strong>` : 'Date not set'}
+                ${inc.patient ? ` · Age/Sex: <strong>${escapeHtml(inc.patient)}</strong>` : ''}
+              </p>
+              <p class="text-xs text-slate-800">${escapeHtml(inc.desc)}</p>
+              ${inc.action ? `<p class="text-[11px] text-slate-600"><strong>Immediate Action:</strong> ${escapeHtml(inc.action)}</p>` : ''}
+              ${c && (c.rootCause || c.action) ? `
+                <div class="mt-2 p-2.5 rounded-lg bg-teal-50/70 border border-teal-200/70 text-[11px] space-y-1">
+                  <div class="font-bold text-teal-900">Linked CAPA Plan</div>
+                  ${c.rootCause ? `<div><strong>Root Cause:</strong> ${escapeHtml(c.rootCause)}</div>` : ''}
+                  ${c.action ? `<div><strong>Action:</strong> ${escapeHtml(c.action)}</div>` : ''}
+                  <div class="text-slate-600">${c.owner ? `<strong>Owner:</strong> ${escapeHtml(c.owner)}` : ''} ${c.targetDate ? `· <strong>Due:</strong> ${escapeHtml(c.targetDate)}` : ''}</div>
+                </div>
+              ` : ''}
+            </div>
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <button data-edit-incident="${escapeHtml(inc.id)}" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">Edit</button>
+              <button data-open-inc-capa="${escapeHtml(inc.id)}" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">${c && (c.rootCause || c.action) ? 'Edit CAPA' : '+ CAPA'}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openIncidentModal(id = null) {
+      activeIncidentId = id;
+      const h = getActiveHospital();
+      const list = ensureIncidents(h);
+      const inc = id ? list.find(x => x.id === id) : null;
+      document.getElementById('incidentModalTitle').textContent = inc ? 'Edit Incident' : 'Log Incident';
+      document.getElementById('incDate').value = inc ? (inc.date || '') : '';
+      document.getElementById('incPatient').value = inc ? (inc.patient || '') : '';
+      document.getElementById('incCategory').value = inc ? (inc.category || 'Airway Accident') : 'Airway Accident';
+      document.getElementById('incSeverity').value = inc ? (inc.severity || 'No Harm / Minor') : 'No Harm / Minor';
+      document.getElementById('incDesc').value = inc ? (inc.desc || '') : '';
+      document.getElementById('incAction').value = inc ? (inc.action || '') : '';
+      document.getElementById('incStatus').value = inc ? (inc.status || 'Open') : 'Open';
+      document.getElementById('btnDeleteIncident').classList.toggle('hidden', !inc);
+      document.getElementById('incidentModal').classList.remove('hidden');
+    }
+
+    function openIncidentCapaModal(incId) {
+      activeIncCapaId = incId;
+      const h = getActiveHospital();
+      const inc = ensureIncidents(h).find(x => x.id === incId);
+      if (!inc) return;
+      const c = inc.capa || {};
+      document.getElementById('incCapaModalSub').textContent = `${inc.category} (${inc.severity})`;
+      document.getElementById('incCapaRootCause').value = c.rootCause || '';
+      document.getElementById('incCapaAction').value = c.action || '';
+      document.getElementById('incCapaOwner').value = c.owner || '';
+      document.getElementById('incCapaTargetDate').value = c.targetDate || '';
+      document.getElementById('incidentCapaModal').classList.remove('hidden');
+    }
+
     function renderCapaView() {
       const h = getActiveHospital();
       document.getElementById('capaSubtitle').textContent = `Active Month: ${h.name} — Add root cause, corrective action, owner, and target date for any Near or Gap indicator.`;
@@ -2940,6 +3923,36 @@
           </div>
         `;
       }).join('');
+
+      const incCapaContainer = document.getElementById('incidentCapaListContainer');
+      const incWithCapa = ensureIncidents(h).filter(inc => (inc.capa && (inc.capa.rootCause || inc.capa.action)) || inc.severity === 'Severe Harm / Sentinel');
+      if (incWithCapa.length === 0) {
+        incCapaContainer.innerHTML = `<div class="card p-6 text-center text-xs text-slate-500">No incident CAPAs yet. Log an event in the <strong>Incidents</strong> tab and click <strong>+ CAPA</strong> to track it here.</div>`;
+      } else {
+        incCapaContainer.innerHTML = incWithCapa.map(inc => {
+          const c = inc.capa;
+          return `
+            <div class="card p-4 flex flex-col md:flex-row md:items-start md:justify-between gap-3">
+              <div class="space-y-1 min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold text-slate-900">${escapeHtml(inc.category)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${escapeHtml(inc.severity)}</span>
+                  ${inc.patient ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${escapeHtml(inc.patient)}</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-700">${escapeHtml(inc.desc)}</p>
+                ${c && (c.rootCause || c.action) ? `
+                  <div class="mt-2 p-2.5 rounded-lg bg-teal-50/70 border border-teal-200/70 text-[11px] space-y-1">
+                    ${c.rootCause ? `<div><strong>Root Cause:</strong> ${escapeHtml(c.rootCause)}</div>` : ''}
+                    ${c.action ? `<div><strong>Action Plan:</strong> ${escapeHtml(c.action)}</div>` : ''}
+                    <div class="text-slate-600">${c.owner ? `<strong>Owner:</strong> ${escapeHtml(c.owner)}` : ''} ${c.targetDate ? `· <strong>Due:</strong> ${escapeHtml(c.targetDate)}` : ''}</div>
+                  </div>
+                ` : `<p class="text-[11px] text-slate-400 italic">No CAPA action recorded yet for this sentinel/severe incident.</p>`}
+              </div>
+              <button data-open-inc-capa="${escapeHtml(inc.id)}" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">${c && (c.rootCause || c.action) ? 'Edit CAPA' : '+ Add CAPA'}</button>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function copyHodBrief() {
@@ -3011,7 +4024,8 @@
         saveState();
         capaModal.classList.add('hidden');
         showToast('CAPA action plan saved');
-        refreshAll();
+        switchTab('must');
+    refreshAll();
       });
       document.getElementById('btnDeleteCapa').addEventListener('click', () => {
         const h = getActiveHospital();
@@ -3023,22 +4037,68 @@
       });
       document.getElementById('btnExportCapaCsv').addEventListener('click', () => {
         const h = getActiveHospital();
-        const header = ['Audit Month', 'Organization', 'Indicator', 'Entered Value', 'Status', 'Root Cause', 'Corrective Action', 'Owner', 'Target Date'];
+        const header = ['Source', 'Audit Month', 'Organization / Category', 'Item', 'Value / Severity', 'Status', 'Root Cause', 'Corrective Action', 'Owner', 'Target Date'];
         const capaMap = h.capa || {};
-        const rows = Object.keys(capaMap).map(indId => {
+        const indRows = Object.keys(capaMap).map(indId => {
           const ind = INDICATORS.find(i => i.id === indId);
           if (!ind) return null;
           const org = ORGANIZATIONS.find(o => o.id === ind.org);
           const r = scoreIndicator(ind, h.values[indId]);
           const c = capaMap[indId];
-          return [h.name, org.name, ind.name, r.entered ? formatValue(ind, h.values[indId]) : 'Not Entered', r.label, c.rootCause || '', c.action || '', c.owner || '', c.targetDate || '']
+          return ['Indicator', h.name, org.name, ind.name, r.entered ? formatValue(ind, h.values[indId]) : 'Not Entered', r.label, c.rootCause || '', c.action || '', c.owner || '', c.targetDate || '']
             .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
         }).filter(Boolean);
-        const csv = [header.join(','), ...rows].join('\n');
+        const incRows = ensureIncidents(h).filter(inc => inc.capa && (inc.capa.rootCause || inc.capa.action)).map(inc => {
+          const c = inc.capa;
+          return ['Incident', h.name, inc.category, inc.desc, inc.severity, inc.status || 'Open', c.rootCause || '', c.action || '', c.owner || '', c.targetDate || '']
+            .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = [header.join(','), ...indRows, ...incRows].join('\n');
         downloadFile(csv, `sindhu_hospital_capa_${h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`, 'text/csv;charset=utf-8;');
       });
 
       document.getElementById('trendSeriesSelect').addEventListener('change', renderTrendsView);
+      document.getElementById('mustFilterSelect').addEventListener('change', renderMustView);
+      document.getElementById('mustComparisonCards').addEventListener('input', e => {
+        const inp = e.target.closest('[data-must-input]');
+        if (!inp) return;
+        const key = inp.dataset.mustInput;
+        const m = MUST_INDICATORS.find(x => x.key === key);
+        if (!m) return;
+        const h = getActiveHospital();
+        setMustValue(h, m, inp.value);
+        saveState();
+        renderMonthStrips();
+
+        const hasVal = inp.value !== '';
+        const pill = document.getElementById(`must-pill-${key}`);
+        if (pill) {
+          const v = getMustVerdict(m, inp.value);
+          pill.className = `text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${v.cls}`;
+          pill.textContent = v.text;
+        }
+        const wrapEl = document.getElementById(`must-diagram-wrap-${key}`);
+        if (wrapEl) {
+          if (hasVal) {
+            wrapEl.className = 'mt-4 pt-4 border-t border-slate-100';
+            const nbValEl = document.getElementById(`must-nobench-val-${key}`);
+            if (nbValEl) nbValEl.textContent = `${inp.value} ${m.unit}`;
+            renderMustChartForItem(m, h);
+          } else {
+            wrapEl.className = 'hidden';
+            if (mustCharts[key]) { mustCharts[key].destroy(); delete mustCharts[key]; }
+          }
+        }
+      });
+      document.getElementById('btnMustExportPng').addEventListener('click', () => downloadMustComparisonPng('png'));
+      document.getElementById('btnMustExportJpeg').addEventListener('click', () => downloadMustComparisonPng('jpeg'));
+      document.getElementById('mustIndicatorQuickSelect').addEventListener('change', e => {
+        const val = e.target.value;
+        if (!val) return;
+        document.getElementById('mustFilterSelect').value = val;
+        switchTab('must');
+        e.target.value = '';
+      });
       document.getElementById('btnMenuConsolidated').addEventListener('click', downloadConsolidatedReportPng);
 
       // Hospital switcher
@@ -3111,7 +4171,176 @@
         e.stopPropagation();
         dropdown.classList.toggle('hidden');
       });
-      document.addEventListener('click', () => dropdown.classList.add('hidden'));
+      const allOrgsDropdown = document.getElementById('allOrgsDropdown');
+      const btnAllOrgsMenu = document.getElementById('btnAllOrgsMenu');
+      function positionAllOrgsDropdown() {
+        const rect = btnAllOrgsMenu.getBoundingClientRect();
+        const menuWidth = Math.min(288, window.innerWidth - 16);
+        const left = Math.max(8, Math.min(rect.left, window.innerWidth - menuWidth - 8));
+        allOrgsDropdown.style.top = `${Math.round(rect.bottom + 6)}px`;
+        allOrgsDropdown.style.left = `${Math.round(left)}px`;
+      }
+      btnAllOrgsMenu.addEventListener('click', e => {
+        e.stopPropagation();
+        const opening = allOrgsDropdown.classList.contains('hidden');
+        allOrgsDropdown.classList.toggle('hidden');
+        dropdown.classList.add('hidden');
+        if (opening) positionAllOrgsDropdown();
+      });
+      window.addEventListener('resize', () => { if (!allOrgsDropdown.classList.contains('hidden')) positionAllOrgsDropdown(); });
+      window.addEventListener('scroll', () => { allOrgsDropdown.classList.add('hidden'); }, true);
+      allOrgsDropdown.addEventListener('scroll', e => e.stopPropagation());
+      document.addEventListener('click', () => {
+        dropdown.classList.add('hidden');
+        allOrgsDropdown.classList.add('hidden');
+      });
+
+      // Death Summary modal & buttons
+      document.getElementById('btnAddDeath').addEventListener('click', () => openDeathModal(null));
+      document.getElementById('btnCloseDeathModal').addEventListener('click', () => document.getElementById('deathModal').classList.add('hidden'));
+      document.getElementById('btnCancelDeath').addEventListener('click', () => document.getElementById('deathModal').classList.add('hidden'));
+      document.getElementById('deathForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const h = getActiveHospital();
+        const list = ensureDeaths(h);
+        const rec = {
+          id: activeDeathId || `d_${Date.now()}`,
+          ageSex: document.getElementById('deathAgeSex').value.trim(),
+          date: document.getElementById('deathDate').value,
+          los: document.getElementById('deathLos').value,
+          cause: document.getElementById('deathCause').value.trim(),
+          category: document.getElementById('deathCategory').value,
+          review: document.getElementById('deathReview').value,
+          summary: document.getElementById('deathSummary').value.trim()
+        };
+        if (activeDeathId) {
+          const idx = list.findIndex(x => x.id === activeDeathId);
+          if (idx >= 0) list[idx] = rec;
+        } else {
+          list.unshift(rec);
+        }
+        saveState();
+        document.getElementById('deathModal').classList.add('hidden');
+        showToast('Death summary saved');
+        renderDeathsView();
+      });
+      document.getElementById('btnDeleteDeath').addEventListener('click', () => {
+        if (!activeDeathId) return;
+        const h = getActiveHospital();
+        h.deaths = ensureDeaths(h).filter(x => x.id !== activeDeathId);
+        saveState();
+        document.getElementById('deathModal').classList.add('hidden');
+        showToast('Death summary deleted');
+        renderDeathsView();
+      });
+      document.getElementById('btnSyncDeathCount').addEventListener('click', () => {
+        const h = getActiveHospital();
+        const count = ensureDeaths(h).length;
+        h.values['hod_7'] = count;
+        saveState();
+        showToast(`Total Number of Deaths updated to ${count}`);
+        renderDeathsView();
+      });
+      document.getElementById('btnCopyDeathsBrief').addEventListener('click', () => {
+        const h = getActiveHospital();
+        const list = ensureDeaths(h);
+        const lines = [`Sindhu Hospital, Hyderabad — Death Summary (${h.name})`, `Total Logged: ${list.length}`];
+        list.forEach((d, idx) => {
+          lines.push(`${idx + 1}. ${d.ageSex || 'Age / Sex N/A'} | ${d.category} | ${d.review} — ${d.cause}${d.date ? ' [' + d.date + ']' : ''}`);
+        });
+        copyText(lines.join('\n'));
+      });
+      document.getElementById('btnExportDeathsCsv').addEventListener('click', () => {
+        const h = getActiveHospital();
+        const header = ['Audit Month', 'Age / Sex', 'Date of Death', 'ICU Stay (days)', 'Cause of Death', 'Category', 'M&M Review', 'Summary'];
+        const rows = ensureDeaths(h).map(d => [h.name, d.ageSex, d.date, d.los, d.cause, d.category, d.review, d.summary].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        downloadFile([header.join(','), ...rows].join('\n'), `sindhu_hospital_deaths_${h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+      });
+
+      // Incidents modal & buttons
+      document.getElementById('btnAddIncident').addEventListener('click', () => openIncidentModal(null));
+      document.getElementById('btnCloseIncidentModal').addEventListener('click', () => document.getElementById('incidentModal').classList.add('hidden'));
+      document.getElementById('btnCancelIncident').addEventListener('click', () => document.getElementById('incidentModal').classList.add('hidden'));
+      document.getElementById('incidentForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const h = getActiveHospital();
+        const list = ensureIncidents(h);
+        const prev = activeIncidentId ? list.find(x => x.id === activeIncidentId) : null;
+        const rec = {
+          id: activeIncidentId || `inc_${Date.now()}`,
+          date: document.getElementById('incDate').value,
+          patient: document.getElementById('incPatient').value.trim(),
+          category: document.getElementById('incCategory').value,
+          severity: document.getElementById('incSeverity').value,
+          desc: document.getElementById('incDesc').value.trim(),
+          action: document.getElementById('incAction').value.trim(),
+          status: document.getElementById('incStatus').value,
+          capa: prev ? prev.capa : null
+        };
+        if (activeIncidentId) {
+          const idx = list.findIndex(x => x.id === activeIncidentId);
+          if (idx >= 0) list[idx] = rec;
+        } else {
+          list.unshift(rec);
+        }
+        saveState();
+        document.getElementById('incidentModal').classList.add('hidden');
+        showToast('Incident saved');
+        renderIncidentsView();
+      });
+      document.getElementById('btnDeleteIncident').addEventListener('click', () => {
+        if (!activeIncidentId) return;
+        const h = getActiveHospital();
+        h.incidents = ensureIncidents(h).filter(x => x.id !== activeIncidentId);
+        saveState();
+        document.getElementById('incidentModal').classList.add('hidden');
+        showToast('Incident deleted');
+        renderIncidentsView();
+      });
+      document.getElementById('btnExportIncidentsCsv').addEventListener('click', () => {
+        const h = getActiveHospital();
+        const header = ['Audit Month', 'Date', 'Age / Sex', 'Category', 'Severity', 'Description', 'Immediate Action', 'Status', 'CAPA Root Cause', 'CAPA Action', 'CAPA Owner', 'CAPA Target Date'];
+        const rows = ensureIncidents(h).map(i => {
+          const c = i.capa || {};
+          return [h.name, i.date, i.patient, i.category, i.severity, i.desc, i.action, i.status, c.rootCause || '', c.action || '', c.owner || '', c.targetDate || '']
+            .map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',');
+        });
+        downloadFile([header.join(','), ...rows].join('\n'), `sindhu_hospital_incidents_${h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.csv`, 'text/csv;charset=utf-8;');
+      });
+
+      // Incident CAPA modal
+      const incCapaModal = document.getElementById('incidentCapaModal');
+      document.getElementById('btnCloseIncCapa').addEventListener('click', () => incCapaModal.classList.add('hidden'));
+      document.getElementById('btnCancelIncCapa').addEventListener('click', () => incCapaModal.classList.add('hidden'));
+      document.getElementById('incCapaForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!activeIncCapaId) return;
+        const h = getActiveHospital();
+        const inc = ensureIncidents(h).find(x => x.id === activeIncCapaId);
+        if (!inc) return;
+        inc.capa = {
+          rootCause: document.getElementById('incCapaRootCause').value.trim(),
+          action: document.getElementById('incCapaAction').value.trim(),
+          owner: document.getElementById('incCapaOwner').value.trim(),
+          targetDate: document.getElementById('incCapaTargetDate').value
+        };
+        saveState();
+        incCapaModal.classList.add('hidden');
+        showToast('Incident CAPA saved');
+        if (state.activeTab === 'capa') renderCapaView();
+        else renderIncidentsView();
+      });
+      document.getElementById('btnDeleteIncCapa').addEventListener('click', () => {
+        if (!activeIncCapaId) return;
+        const h = getActiveHospital();
+        const inc = ensureIncidents(h).find(x => x.id === activeIncCapaId);
+        if (inc) inc.capa = null;
+        saveState();
+        incCapaModal.classList.add('hidden');
+        showToast('Incident CAPA cleared');
+        if (state.activeTab === 'capa') renderCapaView();
+        else renderIncidentsView();
+      });
 
       function getOrderedIndicators() {
         const out = [];
@@ -3290,6 +4519,19 @@
           downloadOrgIndicatorPng(orgPngBtn.dataset.orgPng);
           return;
         }
+        const tabJump = e.target.closest('[data-tab-jump]');
+        if (tabJump) {
+          document.getElementById('allOrgsDropdown').classList.add('hidden');
+          switchTab(tabJump.dataset.tabJump);
+          return;
+        }
+        const jumpOrg = e.target.closest('[data-jump-org]');
+        if (jumpOrg) {
+          document.getElementById('allOrgsDropdown').classList.add('hidden');
+          state.entryOrgId = jumpOrg.dataset.jumpOrg;
+          switchTab('entry');
+          return;
+        }
         const orgCard = e.target.closest('[data-open-org]');
         if (orgCard) {
           state.entryOrgId = orgCard.dataset.openOrg;
@@ -3316,6 +4558,12 @@
           openCalcModal(calcBtn.dataset.openCalc);
           return;
         }
+        const editDeathBtn = e.target.closest('[data-edit-death]');
+        if (editDeathBtn) { openDeathModal(editDeathBtn.dataset.editDeath); return; }
+        const editIncBtn = e.target.closest('[data-edit-incident]');
+        if (editIncBtn) { openIncidentModal(editIncBtn.dataset.editIncident); return; }
+        const incCapaBtn = e.target.closest('[data-open-inc-capa]');
+        if (incCapaBtn) { openIncidentCapaModal(incCapaBtn.dataset.openIncCapa); return; }
         const capaBtn = e.target.closest('[data-open-capa]');
         if (capaBtn) {
           openCapaModal(capaBtn.dataset.openCapa);
@@ -3414,6 +4662,7 @@
     // 9. INIT
     // =========================================================================
     loadState();
+    populateAllOrgsMenu();
     populateRefOrgFilter();
     bindEvents();
     refreshAll();
