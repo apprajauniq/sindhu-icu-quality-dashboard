@@ -1,0 +1,2901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sindhu Hospital, Hyderabad — ICU Quality Benchmark Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+    }
+    html, body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(ellipse 80% 40% at 50% -10%, rgba(13, 148, 136, 0.07), transparent 70%),
+        #f5f7fa;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card {
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      border-radius: 1rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 8px 24px -14px rgba(15, 23, 42, 0.08);
+    }
+    .card-hover {
+      transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+      border-color: rgba(13, 148, 136, 0.35);
+    }
+    .nav-track {
+      background: #f1f5f9;
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 0.75rem;
+      padding: 0.25rem;
+    }
+    .nav-btn {
+      transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .nav-btn.active {
+      background-color: #ffffff;
+      color: #0f172a;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1), 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+    .badge-met { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .badge-near { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .badge-alert { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+    .badge-empty { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+    /* Custom scrollbar for sidebars and tables */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+      main { max-width: 100% !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col overflow-x-hidden">
+
+  <!-- Top Header -->
+  <header class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 py-3">
+        <!-- Brand & Active Hospital -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-sky-700 flex items-center justify-center text-white shrink-0 shadow-sm">
+            <i data-lucide="activity" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
+                Sindhu Hospital, Hyderabad
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-teal-50 text-teal-800 border border-teal-200">
+                ICU Quality Audit Portal
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">
+              Department of Critical Care Medicine · Benchmarked against 13 international frameworks
+            </p>
+          </div>
+        </div>
+
+        <!-- Audit Period Switcher & Actions (Exclusive to Sindhu Hospital) -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1">
+            <i data-lucide="calendar-range" class="w-4 h-4 text-teal-600 shrink-0"></i>
+            <select id="hospitalSelect" class="bg-transparent text-sm font-semibold text-slate-800 focus:outline-none max-w-[190px] sm:max-w-[220px] cursor-pointer"></select>
+          </div>
+
+          <button id="btnNewHospital" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>New Period</span>
+          </button>
+
+          <button id="btnRenameHospital" title="Edit audit period & ICU details" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Edit</span>
+          </button>
+
+          <button id="btnOpenGuide" title="How to use this dashboard" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 border border-sky-200/80 text-sky-800 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Guide</span>
+          </button>
+
+          <div class="relative">
+            <button id="btnActionsMenu" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Export</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+            <div id="actionsDropdown" class="hidden absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-lg py-1.5 z-40">
+              <button id="btnMenuConsolidated" class="w-full text-left px-3.5 py-2 text-xs font-bold text-teal-800 bg-teal-50/70 hover:bg-teal-100/80 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-bar-chart-2" class="w-4 h-4 text-teal-700"></i> Consolidated Report (PNG)
+              </button>
+              <button id="btnExportCSV" class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="table" class="w-4 h-4 text-emerald-600"></i> Export Active CSV
+              </button>
+              <button id="btnExportJSON" class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="file-json" class="w-4 h-4 text-sky-600"></i> Backup All (JSON)
+              </button>
+              <button id="btnImportJSON" class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4 text-indigo-600"></i> Import Backup (JSON)
+              </button>
+              <button id="btnCopySummary" class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="copy" class="w-4 h-4 text-slate-500"></i> Copy Summary Text
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button id="btnPrintReport" class="w-full text-left px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4 text-slate-600"></i> Print / Save PDF
+              </button>
+              <button id="btnClearValues" class="w-full text-left px-3.5 py-2 text-xs font-medium text-amber-700 hover:bg-amber-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="eraser" class="w-4 h-4"></i> Clear Period Values
+              </button>
+              <button id="btnDeleteHospital" class="w-full text-left px-3.5 py-2 text-xs font-medium text-rose-700 hover:bg-rose-50 flex items-center gap-2 cursor-pointer">
+                <i data-lucide="trash-2" class="w-4 h-4"></i> Delete Period
+              </button>
+            </div>
+            <input type="file" id="jsonFileInput" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="pb-3 pt-0.5 overflow-x-auto">
+        <nav class="nav-track inline-flex items-center gap-1 min-w-max">
+          <button data-tab="overview" class="nav-btn active inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview & Charts
+          </button>
+          <button data-tab="entry" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="clipboard-edit" class="w-4 h-4"></i> Enter Indicators
+          </button>
+          <button data-tab="compare" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="git-compare" class="w-4 h-4"></i> Compare Periods
+          </button>
+          <button data-tab="reference" class="nav-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap cursor-pointer">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Framework Reference
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Active Hospital Banner (Print + Context) -->
+  <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-teal-950 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3 flex-wrap min-w-0">
+        <span id="bannerBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-teal-500/20 text-teal-200 border border-teal-400/30">
+          ACTIVE PROFILE
+        </span>
+        <div class="min-w-0">
+          <h2 id="bannerHospitalName" class="text-sm sm:text-base font-bold tracking-tight truncate"></h2>
+          <p id="bannerHospitalMeta" class="text-xs text-slate-300 truncate"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 no-print shrink-0 flex-wrap">
+        <button id="btnConsolidatedReport" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold shadow-sm transition cursor-pointer">
+          <i data-lucide="file-bar-chart-2" class="w-3.5 h-3.5"></i> Consolidated Report
+        </button>
+        <button id="btnBannerQuickFill" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition cursor-pointer">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Fill / Update Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: OVERVIEW & CHARTS -->
+    <section id="tab-overview" class="space-y-6">
+
+      <!-- 3-Step Easy Workflow Strip -->
+      <div class="card p-3 sm:p-3.5 bg-gradient-to-r from-white to-teal-50/40 no-print">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <button data-step-action="new" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-slate-200 transition text-left cursor-pointer">
+            <span class="w-7 h-7 rounded-full bg-teal-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900">Pick Audit Month</div>
+              <div class="text-[11px] text-slate-500 truncate">Jan–Dec 2026 ready · add more months anytime</div>
+            </div>
+          </button>
+          <button data-step-action="entry" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-slate-200 transition text-left cursor-pointer">
+            <span class="w-7 h-7 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900">Enter Any Indicators</div>
+              <div class="text-[11px] text-slate-500 truncate">Starts with ANZICS → ISCCM · blank = Not Entered</div>
+            </div>
+          </button>
+          <button data-step-action="compare" class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white border border-transparent hover:border-slate-200 transition text-left cursor-pointer">
+            <span class="w-7 h-7 rounded-full bg-indigo-600 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-slate-900">Compare Periods &amp; Export</div>
+              <div class="text-[11px] text-slate-500 truncate">Track progress over time · PNG, CSV, or PDF</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Month-Wise Switcher on Overview -->
+      <div class="card px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center gap-2 no-print">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0 pr-2 sm:border-r border-slate-200">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-teal-600"></i> Audit Month
+        </span>
+        <div id="overviewMonthStrip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1"></div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Global Alignment</span>
+            <span class="w-7 h-7 rounded-lg bg-teal-50 flex items-center justify-center"><i data-lucide="gauge" class="w-4 h-4 text-teal-600"></i></span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiOverallScore" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">—</span>
+            <span class="text-xs font-medium text-slate-500">/ 100%</span>
+          </div>
+          <p id="kpiOverallHint" class="mt-1 text-[11px] text-slate-500">Avg across scored orgs</p>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+            <span>Indicators Entered</span>
+            <span class="w-7 h-7 rounded-lg bg-sky-50 flex items-center justify-center"><i data-lucide="check-square" class="w-4 h-4 text-sky-600"></i></span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiEnteredCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
+            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 83</span>
+          </div>
+          <div class="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+            <div id="kpiEnteredBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-xs font-medium text-emerald-700">
+            <span>Meets Target</span>
+            <span class="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i></span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiMetCount" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 tabular-nums">0</span>
+            <span id="kpiMetPct" class="text-xs font-medium text-emerald-600">0%</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">Fully compliant metrics</p>
+        </div>
+
+        <div class="card p-4">
+          <div class="flex items-center justify-between text-xs font-medium text-amber-700">
+            <span>Near / Watchlist</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-50 flex items-center justify-center"><i data-lucide="alert-triangle" class="w-4 h-4 text-amber-500"></i></span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiNearCount" class="text-2xl sm:text-3xl font-extrabold text-amber-600 tabular-nums">0</span>
+            <span class="text-xs font-medium text-slate-500">metrics</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">Within tolerance buffer</p>
+        </div>
+
+        <div class="card p-4 col-span-2 lg:col-span-1">
+          <div class="flex items-center justify-between text-xs font-medium text-rose-700">
+            <span>Needs Attention</span>
+            <span class="w-7 h-7 rounded-lg bg-rose-50 flex items-center justify-center"><i data-lucide="x-circle" class="w-4 h-4 text-rose-500"></i></span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-1.5">
+            <span id="kpiAlertCount" class="text-2xl sm:text-3xl font-extrabold text-rose-600 tabular-nums">0</span>
+            <span class="text-xs font-medium text-slate-500">metrics</span>
+          </div>
+          <p class="mt-1 text-[11px] text-slate-500">Below global benchmark</p>
+        </div>
+      </div>
+
+      <!-- Primary Graphs Row -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Org-Wise Achievement Horizontal Bar Chart -->
+        <div class="card p-5 xl:col-span-7 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                Organization-Wise Benchmark Alignment (%)
+              </h3>
+              <p class="text-xs text-slate-500">
+                % alignment of entered indicators only (e.g., 100% of 10/22 means all 10 entered met target; remaining 12 are Not Entered)
+              </p>
+            </div>
+            <button data-download-chart="chartOrgBar" class="no-print shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" title="Download chart PNG">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="relative h-96 w-full">
+            <canvas id="chartOrgBar"></canvas>
+          </div>
+          <div class="mt-3 flex items-center gap-4 text-[11px] text-slate-600 flex-wrap">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> ≥ 85% Strong</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> 65–84% Moderate</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> &lt; 65% Priority Gap</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 border-t-2 border-dashed border-slate-500"></span> 100% Benchmark</span>
+          </div>
+        </div>
+
+        <!-- Radar Profile vs International Benchmark -->
+        <div class="card p-5 xl:col-span-5 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                Global Framework Radar Profile
+              </h3>
+              <p class="text-xs text-slate-500">
+                Visual shape of compliance vs. 100% international benchmark polygon
+              </p>
+            </div>
+            <button data-download-chart="chartRadar" class="no-print shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" title="Download chart PNG">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="relative h-96 w-full">
+            <canvas id="chartRadar"></canvas>
+          </div>
+          <div id="radarLegendNote" class="mt-3 text-[11px] text-slate-500">
+            Track multiple quarters/units side-by-side inside the Compare Periods tab.
+          </div>
+        </div>
+      </div>
+
+      <!-- Secondary Graphs Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Universal Core KPIs Direct Comparison -->
+        <div class="card p-5 lg:col-span-8 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                Core Universal Metrics: Hospital vs. Global Targets
+              </h3>
+              <p class="text-xs text-slate-500">
+                Direct raw-value comparison for universally tracked mortality, HAI, and flow indicators
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="universalMetricGroup" class="text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none cursor-pointer">
+                <option value="hai">HAI Rates (per 1,000 device-days)</option>
+                <option value="smr">SMR (Observed / Predicted Ratio)</option>
+                <option value="flow">Readmission & After-Hours (%)</option>
+                <option value="process">Process Compliance (%)</option>
+              </select>
+              <button data-download-chart="chartUniversal" class="no-print shrink-0 inline-flex items-center gap-1 px-2 py-1.5 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" title="Download chart PNG">
+                <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartUniversal"></canvas>
+          </div>
+        </div>
+
+        <!-- Domain Compliance Breakdown -->
+        <div class="card p-5 lg:col-span-4 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">
+                Score by Care Domain
+              </h3>
+              <p class="text-xs text-slate-500">
+                Average alignment across indicator categories
+              </p>
+            </div>
+            <button data-download-chart="chartDomain" class="no-print shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" title="Download chart PNG">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="chartDomain"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Organization-by-Organization Interactive Cards -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Organization-by-Organization Scorecards</h3>
+            <p class="text-xs text-slate-500">Click any organization card to view its dedicated indicator chart and edit values live.</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <input id="orgCardSearch" type="text" placeholder="Filter organization or country..." class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-1.5 w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+        </div>
+        <div id="orgCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ENTER INDICATORS (LIVE SPLIT VIEW) -->
+    <section id="tab-entry" class="hidden space-y-5">
+      <!-- Quick Month-Wise Selector Strip -->
+      <div class="card p-3 sm:p-3.5 no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0 pr-2 sm:border-r border-slate-200">
+            <i data-lucide="calendar" class="w-4 h-4 text-teal-600"></i>
+            <span>Month:</span>
+          </div>
+          <div id="entryMonthStrip" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 flex-1"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Sidebar: Organization selector -->
+        <aside class="card p-3 lg:col-span-3 lg:sticky lg:top-28 space-y-3">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5 px-1">Select Organization</label>
+            <div id="entryOrgList" class="space-y-1 max-h-[420px] overflow-y-auto pr-1"></div>
+          </div>
+          <div class="border-t border-slate-100 pt-3 px-1">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Quick Filter</label>
+            <select id="entryDomainFilter" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none cursor-pointer">
+              <option value="ALL">All Domains</option>
+              <option value="Outcome">Outcome</option>
+              <option value="Process">Process</option>
+              <option value="Infection (HAI)">Infection (HAI)</option>
+              <option value="Safety">Safety</option>
+              <option value="Operational">Operational</option>
+              <option value="Structure">Structure</option>
+              <option value="Experience">Experience</option>
+            </select>
+          </div>
+        </aside>
+
+        <!-- Main Live Editor + Instant Org Comparison Chart -->
+        <div class="lg:col-span-9 space-y-5">
+          <!-- Selected Org Live Chart Card -->
+          <div class="card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="entryOrgFlag" class="text-xl leading-none"></span>
+                  <h3 id="entryOrgTitle" class="text-base sm:text-lg font-bold text-slate-900"></h3>
+                  <span id="entryOrgBadge" class="text-xs font-semibold px-2 py-0.5 rounded-full"></span>
+                </div>
+                <p id="entryOrgSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                <button id="btnEntryOrgReportPng" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 cursor-pointer">
+                  <i data-lucide="file-image" class="w-3.5 h-3.5"></i> Indicator PNG
+                </button>
+                <button data-download-chart="chartEntryOrg" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+                  <i data-lucide="image-down" class="w-3.5 h-3.5"></i> Bar Chart PNG
+                </button>
+                <button id="btnEntryExportCSV" class="no-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i> Download CSV
+                </button>
+              </div>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="chartEntryOrg"></canvas>
+            </div>
+            <p class="mt-2 text-[11px] text-slate-500">
+              Chart updates immediately as you type or change any value below. Every bar shows % alignment with that indicator's ideal international benchmark (100% = target met).
+            </p>
+          </div>
+
+          <!-- Search + Inputs -->
+          <div class="card p-4 sm:p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+              <div>
+                <h4 class="text-sm font-bold text-slate-900">Enter / Edit Quality Indicator Values</h4>
+                <p id="entryCountLabel" class="text-xs text-slate-500"></p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="entrySearch" type="text" placeholder="Search indicator or formula..." class="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+              </div>
+            </div>
+            <div id="entryFormRows" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPARE MULTIPLE HOSPITALS -->
+    <section id="tab-compare" class="hidden space-y-5">
+      <div class="card p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Sindhu Hospital — Audit Period Comparison vs. International Benchmarks</h3>
+            <p class="text-xs text-slate-500">Select up to 4 Sindhu Hospital audit periods to track progress side-by-side across all 13 international frameworks.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap">
+            <button id="btnCompareExportCSV" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Comparison (CSV)
+            </button>
+            <button id="btnCompareAddHospital" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Audit Period
+            </button>
+          </div>
+        </div>
+        <div id="compareCheckboxes" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="card p-5 xl:col-span-7">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Sindhu Hospital — Period-Wise Benchmark Trend (%)</h4>
+              <p class="text-xs text-slate-500">Grouped alignment bars against the 100% international target</p>
+            </div>
+            <button data-download-chart="chartCompareGrouped" class="no-print inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="relative h-96 w-full">
+            <canvas id="chartCompareGrouped"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-5 xl:col-span-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Period Radar Overlay</h4>
+              <p class="text-xs text-slate-500">Compare overall framework balance at a glance</p>
+            </div>
+            <button data-download-chart="chartCompareRadar" class="no-print inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer">
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> PNG
+            </button>
+          </div>
+          <div class="relative h-96 w-full">
+            <canvas id="chartCompareRadar"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comparison Matrix Table -->
+      <div class="card overflow-hidden">
+        <div class="p-4 border-b border-slate-100">
+          <h4 class="text-sm font-bold text-slate-900">Organization Score Matrix</h4>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead id="compareTableHead" class="bg-slate-50 border-b border-slate-200 text-slate-600"></thead>
+            <tbody id="compareTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FULL REFERENCE GUIDE -->
+    <section id="tab-reference" class="hidden space-y-4">
+      <div class="card p-4 sm:p-5">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Complete Global ICU Quality Indicator Reference</h3>
+            <p class="text-xs text-slate-500">All 13 organizations (83 indicators) with domain, measurement formula, and benchmark target.</p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="refOrgFilter" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none cursor-pointer"></select>
+            <input id="refSearch" type="text" placeholder="Search indicator, formula, target..." class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Organization (Region)</th>
+                <th class="py-3 px-4 font-semibold">Indicator</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Domain</th>
+                <th class="py-3 px-4 font-semibold">Measurement / Formula / Standard</th>
+                <th class="py-3 px-4 font-semibold">Ideal Target / Benchmark</th>
+                <th class="py-3 px-4 font-semibold whitespace-nowrap">Sindhu Hospital</th>
+              </tr>
+            </thead>
+            <tbody id="referenceTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[11px] text-slate-500">
+      <span><strong>Sindhu Hospital, Hyderabad</strong> · Department of Critical Care Medicine · Exclusive ICU Quality Audit Portal</span>
+      <span>Data saved locally in your browser · Export JSON backup anytime</span>
+    </div>
+  </footer>
+
+  <!-- Modal: Add / Edit Hospital -->
+  <div id="hospitalModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-5 sm:p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modalTitle" class="text-base font-bold text-slate-900">Add New Hospital</h3>
+        <button id="btnCloseModal" class="p-1 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="hospitalForm" class="space-y-4">
+        <div class="p-2.5 rounded-xl bg-teal-50 border border-teal-200/70 flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-4 h-4 text-teal-700 shrink-0"></i>
+          <div class="text-xs text-teal-900"><strong>Sindhu Hospital, Hyderabad</strong> · Exclusive ICU Audit</div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Audit Period / Unit Label *</label>
+          <input id="inputHospName" type="text" required placeholder="e.g., Q1 2027 — Main ICU" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit / Wing</label>
+            <input id="inputHospCity" type="text" placeholder="e.g., Medical ICU" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">ICU Bed Count</label>
+            <input id="inputHospBeds" type="number" min="1" placeholder="e.g., 24" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Quarter / Date Range</label>
+          <input id="inputHospPeriod" type="text" placeholder="e.g., Oct–Dec 2026" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+        </div>
+        <div id="modalStartOptionWrap">
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Initial Values</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 text-xs font-medium text-slate-700">
+              <input type="radio" name="initMode" value="blank" checked class="accent-teal-600" /> Start Blank
+            </label>
+            <label class="flex items-center gap-2 p-2.5 border border-slate-200 rounded-lg cursor-pointer hover:bg-slate-50 text-xs font-medium text-slate-700">
+              <input type="radio" name="initMode" value="clone" class="accent-teal-600" /> Copy Active Values
+            </label>
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelModal" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+          <button type="submit" id="btnSaveHospital" class="px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold shadow-sm cursor-pointer">Save Audit Period</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces native confirm) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5">
+      <h3 id="confirmTitle" class="text-sm font-bold text-slate-900 mb-1.5">Confirm Action</h3>
+      <p id="confirmMessage" class="text-xs text-slate-600 mb-4"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btnConfirmCancel" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer">Cancel</button>
+        <button id="btnConfirmOk" class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: How to Use Guide -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg p-6 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
+          <h3 class="text-base font-bold text-slate-900">Sindhu Hospital — Quick Start Guide</h3>
+        </div>
+        <button id="btnCloseGuide" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <ol class="space-y-3 text-xs text-slate-600">
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="font-bold text-slate-900 mb-0.5">1. Select or add an audit period</div>
+          This portal is exclusively for <strong>Sindhu Hospital, Hyderabad</strong>. Use the <strong>Jan–Dec month pills</strong> or top dropdown to enter values month-wise, or click <strong>+ New Period</strong> to add another month or year.
+        </li>
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="font-bold text-slate-900 mb-0.5">2. Enter whatever indicators you have</div>
+          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 83 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
+        </li>
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="font-bold text-slate-900 mb-0.5">3. Review graphs &amp; compare hospitals</div>
+          Use <strong>Overview &amp; Charts</strong> for the single-hospital executive view (bars, radar, universal KPIs, and domain breakdown). Use <strong>Compare Hospitals</strong> to overlay up to 4 saved hospitals side-by-side.
+        </li>
+        <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <div class="font-bold text-slate-900 mb-0.5">4. Download &amp; save your work</div>
+          Click <strong>PNG</strong> on any chart to save an image, <strong>Download CSV</strong> (works even with partial data, writing <em>Not Entered</em> for blanks), <strong>Export → Backup All (JSON)</strong> to keep a portable file, or <strong>Print / Save PDF</strong>.
+        </li>
+      </ol>
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Green = Meets target · Amber = Near · Red = Priority gap</span>
+        <button id="btnGuideGotIt" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Export Preview / Fallback (for preview windows that block downloads) -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-2xl p-5 sm:p-6 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 id="exportModalTitle" class="text-base font-bold text-slate-900">Export Ready</h3>
+          <p id="exportModalDesc" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button id="btnCloseExportModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 cursor-pointer">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="exportTextWrap" class="hidden flex-1 flex flex-col min-h-0">
+        <textarea id="exportTextarea" readonly class="w-full h-72 text-[11px] font-mono bg-slate-50 border border-slate-200 rounded-xl p-3 text-slate-800 focus:outline-none"></textarea>
+        <div class="mt-3 flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] text-slate-500">Tip: Paste into Excel, Google Sheets, or Notepad.</span>
+          <button id="btnCopyExportText" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy All
+          </button>
+        </div>
+      </div>
+      <div id="exportImgWrap" class="hidden flex-1 flex flex-col items-center gap-3 overflow-y-auto">
+        <div class="p-2 bg-slate-50 border border-slate-200 rounded-xl w-full flex justify-center">
+          <img id="exportPreviewImg" alt="Chart preview" class="max-w-full h-auto rounded-lg" />
+        </div>
+        <div class="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 border-t border-slate-100">
+          <p class="text-[11px] text-slate-500">Right-click (desktop) or press-and-hold (mobile) the image above and choose <strong>Save Image</strong>.</p>
+          <div class="flex items-center gap-2 shrink-0">
+            <button id="btnModalExportCsv" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold cursor-pointer">CSV Report</button>
+            <button id="btnModalPrintPdf" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold cursor-pointer">Print PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center gap-2 transition-opacity">
+    <i data-lucide="info" class="w-4 h-4 text-teal-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs, 83 Indicators)
+    // =========================================================================
+    const ORGANIZATIONS = [
+      { id: 'ANZICS', name: 'ANZICS CORE', fullName: 'ANZICS CORE — Australia & New Zealand', region: 'AU / NZ', flag: '🇦🇺', color: '#059669', desc: 'Continuous automated binational clinical registry across public and private ICUs.' },
+      { id: 'ISCCM', name: 'ISCCM & NABH', fullName: 'ISCCM & NABH — India (6th Ed., 2024)', region: 'India', flag: '🇮🇳', color: '#0d9488', desc: 'Clinical outcomes, HAIs, medication/patient safety, and hospital accreditation audits.' },
+      { id: 'DIVI', name: 'DIVI', fullName: 'DIVI — Germany (4th Edition)', region: 'Germany', flag: '🇩🇪', color: '#0284c7', desc: '10 headline indicators encompassing bedside Structure, Process, and Outcome metrics.' },
+      { id: 'CDC', name: 'CDC / NHSN & TJC', fullName: 'CDC / NHSN & The Joint Commission — USA', region: 'United States', flag: '🇺🇸', color: '#2563eb', desc: 'Federal surveillance, risk-adjusted Standardized Infection Ratios (SIR), and sepsis bundles.' },
+      { id: 'ESICM', name: 'ESICM', fullName: 'ESICM — Europe (9 Consensus Core)', region: 'Europe', flag: '🇪🇺', color: '#4f46e5', desc: 'Pan-European minimum standard defined by the ESICM Task Force on Quality & Safety.' },
+      { id: 'ICNARC', name: 'ICNARC & GPICS', fullName: 'ICNARC & GPICS — United Kingdom', region: 'United Kingdom', flag: '🇬🇧', color: '#7c3aed', desc: 'Case Mix Programme (CMP) benchmarking across NHS adult general critical care units.' },
+      { id: 'SCCM', name: 'SCCM ABCDEF', fullName: 'SCCM — ICU Liberation (ABCDEF Bundle)', region: 'Global / USA', flag: '🌐', color: '#ea580c', desc: 'Evidence-based bedside bundle to reduce delirium, weakness, and ventilator duration.' },
+      { id: 'SSC', name: 'SSC (2026)', fullName: 'Surviving Sepsis Campaign — Hour-1 Bundle', region: 'Global', flag: '🌍', color: '#dc2626', desc: 'Rapid sepsis screening, lactate, blood cultures, antibiotics, fluids, and MAP targets.' },
+      { id: 'SEMICYUC', name: 'SEMICYUC', fullName: 'SEMICYUC — Spain', region: 'Spain', flag: '🇪🇸', color: '#d97706', desc: 'Spanish national ICU society quality metrics covering glycemia, nutrition/DVT, and HAIs.' },
+      { id: 'NICE', name: 'NICE', fullName: 'NICE — Netherlands', region: 'Netherlands', flag: '🇳🇱', color: '#db2777', desc: 'Dutch National Intensive Care Evaluation registry indicators.' },
+      { id: 'CIHI', name: 'CIHI / CCIS', fullName: 'CIHI / CCIS — Canada', region: 'Canada', flag: '🇨🇦', color: '#be123c', desc: 'Canadian Critical Care Information System transfer, readmission, and SMR metrics.' },
+      { id: 'JIPAD', name: 'JIPAD / JSICM', fullName: 'JIPAD / JSICM — Japan', region: 'Japan', flag: '🇯🇵', color: '#0f766e', desc: 'Japanese Intensive care PAtient Database severity-adjusted outcomes & early rehab.' },
+      { id: 'AMIB', name: 'AMIB / EPIMED', fullName: 'AMIB / EPIMED — Brazil', region: 'Brazil', flag: '🇧🇷', color: '#16a34a', desc: 'UTIs Brasileiras registry risk-adjusted via SAPS 3 and device-associated HAI metrics.' }
+    ];
+
+    // Scoring types:
+    //   higher: value >= target is 100%
+    //   lower:  value <= target is 100% (if target===0, val===0 is 100%)
+    //   range:  min <= value <= max is 100%
+    //   binary: select ('yes'=100, 'partial'=50, 'no'=0)
+    const INDICATORS = [
+      // 1. DIVI (10)
+      { id: 'divi_1', org: 'DIVI', name: 'QI I: Daily Multiprofessional Rounds', domain: 'Process', formula: '% of patient-days with a documented interprofessional round and written daily therapy goals', targetText: '100% of patient-days (≥ 1 round / 24 hrs)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '0–100' },
+      { id: 'divi_2', org: 'DIVI', name: 'QI II: Sedation, Analgesia & Delirium (PAD)', domain: 'Process', formula: 'Validated scoring (RASS, NRS/BPS/CPOT, CAM-ICU/ICDSC) performed every 8 hours', targetText: '≥ 2 documented / 24 hrs; RASS −1 to +1, pain ≤ 3, CAM-ICU = 0', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: '% compliant days' },
+      { id: 'divi_3', org: 'DIVI', name: 'QI III: Lung-Protective Ventilation', domain: 'Process', formula: 'Tidal volume normalized to predicted body weight (PBW), plateau & driving pressures', targetText: '≤ 6 mL/kg PBW; Pplat ≤ 30 cmH₂O; Driving pressure < 15 cmH₂O', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: '% compliant vent-days' },
+      { id: 'divi_4', org: 'DIVI', name: 'QI IV: Early Weaning', domain: 'Process', formula: 'Daily spontaneous breathing trial (SBT) screening in ventilated patients > 24 hrs', targetText: '100% daily screening; zero unplanned discharges on home invasive ventilation', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '0–100' },
+      { id: 'divi_5', org: 'DIVI', name: 'QI V: Infection Prevention', domain: 'Process', formula: 'Hand hygiene adherence, disinfectant volume, daily review of invasive device need, ITS-KISS participation', targetText: 'Hand hygiene > 80%; disinfectant > 80–100 L/1,000 pt-days; 100% device review', type: 'higher', unit: '%', target: 80, max: 100, step: 1, placeholder: 'Hand hygiene %' },
+      { id: 'divi_6', org: 'DIVI', name: 'QI VI: Infection Management (ABS)', domain: 'Process', formula: 'Blood culture collection rate, antibiotic indication/focus/duration documentation, shock timing', targetText: '≥ 80 cultures / 1,000 pt-days; antibiotics < 1 hr in septic shock; daily ABS review', type: 'higher', unit: '/1k', target: 80, step: 1, placeholder: 'cultures/1,000 pt-days' },
+      { id: 'divi_7', org: 'DIVI', name: 'QI VII: Early Enteral Nutrition', domain: 'Process', formula: 'Initiation timing and caloric intake relative to target (for BMI ≤ 30 kg/m²)', targetText: 'Started within 24–48 hrs of admission; ≥ target caloric goal', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: '% eligible started <48h' },
+      { id: 'divi_8', org: 'DIVI', name: 'QI VIII: Structured Communication', domain: 'Process', formula: 'Documented family/patient discussion including prognosis, goals of care, and advance directives', targetText: '100% within 72 hrs of ICU admission', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '0–100' },
+      { id: 'divi_9', org: 'DIVI', name: 'QI IX: Early Mobilization', domain: 'Process', formula: 'Active mobilization assessment and progression once hemodynamically stable', targetText: 'Initiated within 24–72 hrs (when RASS −1 to +1)', type: 'higher', unit: '%', target: 85, max: 100, step: 1, placeholder: '% eligible mobilized' },
+      { id: 'divi_10', org: 'DIVI', name: 'QI X: Staffing & Qualification', domain: 'Structure', formula: 'Specialist physician presence, acuity-based nurse-to-patient ratio, specialist nurse certification', targetText: '24/7 intensivist coverage; 1:1–1:2 nurse ratio; ≥ 30% ICU-qualified nurses', type: 'binary', unit: 'std', target: 100 },
+
+      // 2. ISCCM & NABH (22)
+      { id: 'isccm_1', org: 'ISCCM', name: 'Standardized Mortality Ratio (SMR)', domain: 'Outcome', formula: 'Observed ICU deaths ÷ Predicted ICU deaths (APACHE II/IV)', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'isccm_2', org: 'ISCCM', name: 'General ICU Mortality Rate', domain: 'Outcome', formula: '(Total ICU deaths ÷ Total ICU admissions) × 100', targetText: '< 20% (case-mix adjusted)', type: 'lower', unit: '%', target: 20, max: 100, step: 0.1, placeholder: 'e.g., 14.2' },
+      { id: 'isccm_3', org: 'ISCCM', name: 'Unplanned ICU Readmission (48 hrs)', domain: 'Outcome', formula: '(Readmissions within 48 hrs of discharge ÷ Total discharges) × 100', targetText: '< 4–5%', type: 'lower', unit: '%', target: 4.5, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'isccm_4', org: 'ISCCM', name: 'Unplanned Extubation Rate', domain: 'Safety', formula: '(Accidental/self-extubations ÷ Total extubations) × 100 (or per 100 vent-days)', targetText: '< 10–15% (or < 1–2 / 100 vent-days)', type: 'lower', unit: '%', target: 10, max: 100, step: 0.1, placeholder: 'e.g., 4.5' },
+      { id: 'isccm_5', org: 'ISCCM', name: 'CLABSI Rate', domain: 'Infection (HAI)', formula: '(Central line-associated BSIs ÷ Central line-days) × 1,000', targetText: '< 2.0–3.0 / 1,000 line-days (ideal: 0)', type: 'lower', unit: '/1k', target: 2.5, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'isccm_6', org: 'ISCCM', name: 'CAUTI Rate', domain: 'Infection (HAI)', formula: '(Catheter-associated UTIs ÷ Urinary catheter-days) × 1,000', targetText: '< 3.0–5.0 / 1,000 catheter-days (ideal: 0)', type: 'lower', unit: '/1k', target: 3.5, step: 0.1, placeholder: 'e.g., 2.4' },
+      { id: 'isccm_7', org: 'ISCCM', name: 'VAP Rate', domain: 'Infection (HAI)', formula: '(Ventilator-associated pneumonias ÷ Ventilator-days) × 1,000', targetText: '< 5.0 / 1,000 vent-days', type: 'lower', unit: '/1k', target: 5.0, step: 0.1, placeholder: 'e.g., 3.9' },
+      { id: 'isccm_8', org: 'ISCCM', name: 'Hand Hygiene Compliance', domain: 'Infection (HAI)', formula: '(Compliant hand hygiene moments ÷ Total observed moments) × 100', targetText: '> 80%', type: 'higher', unit: '%', target: 80, max: 100, step: 0.5, placeholder: 'e.g., 86' },
+      { id: 'isccm_9', org: 'ISCCM', name: 'Antibiotic Policy Compliance', domain: 'Process', formula: '% of empiric prescriptions compliant with hospital antibiogram/policy', targetText: '> 90%', type: 'higher', unit: '%', target: 90, max: 100, step: 0.5, placeholder: 'e.g., 92' },
+      { id: 'isccm_10', org: 'ISCCM', name: 'Blood Culture Contamination', domain: 'Process', formula: '(Contaminated blood cultures ÷ Total blood cultures drawn) × 100', targetText: '< 3%', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 2.1' },
+      { id: 'isccm_11', org: 'ISCCM', name: 'Pressure Ulcer (Decubitus) Rate', domain: 'Outcome', formula: '(New Stage ≥ 2 ulcers ÷ At-risk ICU patients) × 100', targetText: '< 2% (NABH) / 3–11% (ISCCM range)', type: 'lower', unit: '%', target: 2.0, max: 100, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'isccm_12', org: 'ISCCM', name: 'Iatrogenic Pneumothorax', domain: 'Safety', formula: '(Iatrogenic pneumothoraces ÷ Total ICU admissions) × 1,000', targetText: '< 0.83 / 1,000 cases', type: 'lower', unit: '/1k', target: 0.83, step: 0.01, placeholder: 'e.g., 0.5' },
+      { id: 'isccm_13', org: 'ISCCM', name: 'De Novo Acute Renal Failure (RRT)', domain: 'Outcome', formula: '(New ARF requiring RRT ÷ Total ICU admissions) × 100', targetText: '< 5.7% (all ARF: < 10%)', type: 'lower', unit: '%', target: 5.7, max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'isccm_14', org: 'ISCCM', name: 'Medication Error Rate', domain: 'Safety', formula: '(Total medication errors ÷ Total prescriptions/doses) × 100', targetText: '< 0.5% (high-alert/LASA: 0%)', type: 'lower', unit: '%', target: 0.5, max: 100, step: 0.05, placeholder: 'e.g., 0.35' },
+      { id: 'isccm_15', org: 'ISCCM', name: 'Patient Fall Rate', domain: 'Safety', formula: '(Total patient falls ÷ Total patient-days) × 1,000', targetText: '< 3.0 / 1,000 patient-days', type: 'lower', unit: '/1k', target: 3.0, step: 0.1, placeholder: 'e.g., 1.1' },
+      { id: 'isccm_16', org: 'ISCCM', name: 'Needle-Stick Injury Rate', domain: 'Safety', formula: '(Reported injuries ÷ Total patient-days or staff-days) × 1,000', targetText: '0 (target < 1.0 / 1,000 pt-days)', type: 'lower', unit: '/1k', target: 1.0, step: 0.1, placeholder: 'e.g., 0.2' },
+      { id: 'isccm_17', org: 'ISCCM', name: 'DAMA Rate', domain: 'Operational', formula: '(Discharges against medical advice ÷ Total discharges) × 100', targetText: '< 5%', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 3.8' },
+      { id: 'isccm_18', org: 'ISCCM', name: 'ICU Bed Occupancy Rate', domain: 'Operational', formula: '(Occupied bed-days ÷ Available bed-days) × 100', targetText: '70–85% (> 90% = overcrowding)', type: 'range', unit: '%', min: 70, maxTarget: 85, max: 100, step: 1, placeholder: 'e.g., 82' },
+      { id: 'isccm_19', org: 'ISCCM', name: 'Nurse-to-Patient Ratio', domain: 'Structure', formula: 'Active bedside nurses per shift relative to occupied ICU beds', targetText: '1:1 (all ICU patients per NABH 6th Ed.); 1:2 HDU', type: 'binary', unit: 'std', target: 100 },
+      { id: 'isccm_20', org: 'ISCCM', name: 'Doctor-to-Patient Ratio', domain: 'Structure', formula: 'Physicians assigned per occupied ICU bed', targetText: '1:5 ideal; 24/7 specialist (Level III)', type: 'binary', unit: 'std', target: 100 },
+      { id: 'isccm_21', org: 'ISCCM', name: 'Floor Area per ICU Bed', domain: 'Structure', formula: 'Clear usable patient-care space per bed', targetText: '150–200 sq ft (up to 250 sq ft high-acuity)', type: 'higher', unit: 'sq ft', target: 150, step: 5, placeholder: 'e.g., 165' },
+      { id: 'isccm_22', org: 'ISCCM', name: 'Patient / Family Satisfaction', domain: 'Experience', formula: 'Standardized post-discharge/family survey score', targetText: '> 80%', type: 'higher', unit: '%', target: 80, max: 100, step: 1, placeholder: 'e.g., 88' },
+
+      // 3. CDC / NHSN & TJC (8)
+      { id: 'cdc_1', org: 'CDC', name: 'CLABSI SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed CLABSIs ÷ Predicted CLABSIs (CDC/NHSN baseline)', targetText: 'SIR < 1.0 (high performers: ≤ 0.5–0.7)', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.72' },
+      { id: 'cdc_2', org: 'CDC', name: 'CAUTI SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed CAUTIs ÷ Predicted CAUTIs', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.80' },
+      { id: 'cdc_3', org: 'CDC', name: 'VAE / PedVAE SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed ventilator-associated events ÷ Predicted events', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.90' },
+      { id: 'cdc_4', org: 'CDC', name: 'CDI LabID Events SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed hospital-onset C. difficile ÷ Predicted', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.65' },
+      { id: 'cdc_5', org: 'CDC', name: 'MRSA LabID Events SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed hospital-onset MRSA bacteremia ÷ Predicted', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'cdc_6', org: 'CDC', name: 'SEP-1 Bundle Compliance', domain: 'Process', formula: 'All-or-none compliance: 3-hr (lactate, cultures, abx, 30 mL/kg fluid) & 6-hr (repeat lactate, vasopressors)', targetText: '100% compliance', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 78' },
+      { id: 'cdc_7', org: 'CDC', name: 'APACHE / VPS SMR', domain: 'Outcome', formula: 'Observed hospital/ICU mortality ÷ Risk-adjusted predicted mortality', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.88' },
+      { id: 'cdc_8', org: 'CDC', name: 'APACHE / VPS LOS Ratio', domain: 'Operational', formula: 'Observed ICU length of stay ÷ Risk-adjusted predicted LOS', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.95' },
+
+      // 4. ANZICS CORE (5)
+      { id: 'anz_1', org: 'ANZICS', name: 'SMR (ANZROD)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ANZROD risk model', targetText: '< 1.0 (typical range: 0.7–1.0)', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.86' },
+      { id: 'anz_2', org: 'ANZICS', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned returns to ICU ≤ 48 hrs ÷ Total discharges) × 100', targetText: '< 4.0%', type: 'lower', unit: '%', target: 4.0, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'anz_3', org: 'ANZICS', name: 'After-Hours Discharge (18:00–06:00)', domain: 'Operational', formula: '(Discharges occurring between 18:00–06:00 ÷ Total discharges) × 100', targetText: '< 10–15%', type: 'lower', unit: '%', target: 15.0, max: 100, step: 0.1, placeholder: 'e.g., 12.0' },
+      { id: 'anz_4', org: 'ANZICS', name: 'Delayed Discharge / Exit Block (>6h)', domain: 'Operational', formula: '% of patients waiting > 6 hours after being declared ready for ward transfer', targetText: '< 15%', type: 'lower', unit: '%', target: 15.0, max: 100, step: 0.1, placeholder: 'e.g., 16.5' },
+      { id: 'anz_5', org: 'ANZICS', name: 'CLABSI Rate', domain: 'Infection (HAI)', formula: '(Central line-associated BSIs ÷ Central line-days) × 1,000', targetText: '< 1.0 / 1,000 line-days', type: 'lower', unit: '/1k', target: 1.0, step: 0.1, placeholder: 'e.g., 1.1' },
+
+      // 5. ESICM (9)
+      { id: 'esicm_1', org: 'ESICM', name: '1. National Standard Compliance', domain: 'Structure', formula: 'Meets national regulatory standards for staffing, equipment, and unit level', targetText: '100% compliance', type: 'binary', unit: 'std', target: 100 },
+      { id: 'esicm_2', org: 'ESICM', name: '2. 24/7 Intensivist Availability', domain: 'Structure', formula: 'Consultant-level intensivist on-site or immediately available 24/7', targetText: '100% coverage', type: 'binary', unit: 'std', target: 100 },
+      { id: 'esicm_3', org: 'ESICM', name: '3. Adverse Event Reporting System', domain: 'Structure', formula: 'Non-punitive, confidential system for reporting incidents/near-misses', targetText: 'Active & 100% operational', type: 'binary', unit: 'std', target: 100 },
+      { id: 'esicm_4', org: 'ESICM', name: '4. Routine Multidisciplinary Rounds', domain: 'Process', formula: 'Daily structured rounds involving medical, nursing, and allied staff', targetText: '100% daily completion', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 95' },
+      { id: 'esicm_5', org: 'ESICM', name: '5. Standardized Discharge Handover', domain: 'Process', formula: 'Structured summary with diagnosis, ongoing problems, and pending actions', targetText: '100% of discharges', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 92' },
+      { id: 'esicm_6', org: 'ESICM', name: '6. SMR Reporting & Analysis', domain: 'Outcome', formula: 'Regular calculation and audit of severity-adjusted mortality ratio', targetText: '< 1.0 (continuously audited)', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'esicm_7', org: 'ESICM', name: '7. Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions ≤ 48 hrs ÷ Live discharges) × 100', targetText: '< 4–5%', type: 'lower', unit: '%', target: 4.5, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'esicm_8', org: 'ESICM', name: '8. CRBSI / CLABSI Rate', domain: 'Infection (HAI)', formula: 'Catheter-related bloodstream infections per 1,000 central line-days', targetText: 'Minimize toward 0 (bench < 2.0)', type: 'lower', unit: '/1k', target: 2.0, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'esicm_9', org: 'ESICM', name: '9. Unplanned Extubation Rate', domain: 'Safety', formula: 'Accidental/self-extubations per 100 ventilator-days', targetText: 'Minimize toward 0 (bench < 1.5)', type: 'lower', unit: '/100v', target: 1.5, step: 0.1, placeholder: 'e.g., 0.9' },
+
+      // 6. ICNARC & GPICS (5)
+      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.88' },
+      { id: 'icn_2', org: 'ICNARC', name: 'Delayed Discharge (> 4 hrs)', domain: 'Operational', formula: '% of patients waiting > 4 hours for a ward bed once cleared for discharge', targetText: '< 10%', type: 'lower', unit: '%', target: 10.0, max: 100, step: 0.1, placeholder: 'e.g., 18.0' },
+      { id: 'icn_3', org: 'ICNARC', name: 'Out-of-Hours Discharge (22:00–07:00)', domain: 'Operational', formula: '(Discharges between 22:00–07:00 ÷ Total live discharges) × 100', targetText: '< 5% (ideal: 0%)', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'icn_4', org: 'ICNARC', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions within 48 hrs ÷ Live discharges) × 100', targetText: '< 4.0%', type: 'lower', unit: '%', target: 4.0, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'icn_5', org: 'ICNARC', name: 'Unit-Acquired Bacteremia', domain: 'Infection (HAI)', formula: 'ICU-acquired bloodstream infections per 1,000 patient-days', targetText: '< 1.5–2.0 / 1,000 pt-days', type: 'lower', unit: '/1k', target: 1.5, step: 0.1, placeholder: 'e.g., 1.4' },
+
+      // 7. SCCM ABCDEF Bundle (6)
+      { id: 'sccm_1', org: 'SCCM', name: 'A: Assess, Prevent & Manage Pain', domain: 'Process', formula: 'Validated pain assessment (self-report, CPOT/BPS) per shift', targetText: '100% compliance', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 94' },
+      { id: 'sccm_2', org: 'SCCM', name: 'B: SAT & SBT Coordination', domain: 'Process', formula: 'Daily coordinated spontaneous awakening & breathing trial safety screens', targetText: '100% eligible patients', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 85' },
+      { id: 'sccm_3', org: 'SCCM', name: 'C: Choice of Analgesia & Sedation', domain: 'Process', formula: 'Light sedation target (RASS −1 to 0); avoidance of benzodiazepines', targetText: '100% target alignment', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 82' },
+      { id: 'sccm_4', org: 'SCCM', name: 'D: Delirium Screening & Mgmt', domain: 'Process', formula: 'Shift-level CAM-ICU / ICDSC screening and non-pharmacologic prevention', targetText: '25–50% reduction in delirium days (bench 90% screen)', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: 'e.g., 78' },
+      { id: 'sccm_5', org: 'SCCM', name: 'E: Early Mobility & Exercise', domain: 'Process', formula: 'Progressive daily mobility (bed exercise → sitting → standing → ambulating)', targetText: 'Daily documented progression', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: 'e.g., 74' },
+      { id: 'sccm_6', org: 'SCCM', name: 'F: Family Engagement', domain: 'Process', formula: 'Structured inclusion of family in daily rounds and care planning', targetText: '100% daily inclusion', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 88' },
+
+      // 8. SSC Hour-1 / 2026 (6)
+      { id: 'ssc_1', org: 'SSC', name: 'Early Sepsis Screening', domain: 'Process', formula: 'Validated early warning scores (NEWS2, NEWS, MEWS, SIRS) over qSOFA alone', targetText: '100% systematic screening', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 95' },
+      { id: 'ssc_2', org: 'SSC', name: 'Lactate Measurement (< 1 hr)', domain: 'Process', formula: 'Initial lactate drawn within 1 hour; repeat if initial > 2.0 mmol/L', targetText: '100% within 1 hour', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 90' },
+      { id: 'ssc_3', org: 'SSC', name: 'Blood Cultures Pre-Antibiotics', domain: 'Process', formula: 'Obtain ≥ 2 sets prior to antibiotics without delaying therapy', targetText: '100% pre-dose', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 92' },
+      { id: 'ssc_4', org: 'SSC', name: 'Broad-Spectrum Antibiotics (< 1 hr)', domain: 'Process', formula: 'Immediate administration in septic shock; tiered if no shock', targetText: '< 1 hour in septic shock (100% compliant)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 86' },
+      { id: 'ssc_5', org: 'SSC', name: 'Initial Fluid Resuscitation (30 mL/kg)', domain: 'Process', formula: 'Balanced crystalloid bolus for hypotension or lactate ≥ 4.0 mmol/L', targetText: '30 mL/kg (100% eligible)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 89' },
+      { id: 'ssc_6', org: 'SSC', name: 'Vasopressor / MAP Target', domain: 'Outcome', formula: 'Vasopressors initiated to maintain perfusion pressure', targetText: 'MAP ≥ 65 mmHg (60–65 for ≥ 65 yrs)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '% time at target' },
+
+      // 9. SEMICYUC — Spain (3)
+      { id: 'sem_1', org: 'SEMICYUC', name: 'Glycemic Control (Severe Hypoglycemia)', domain: 'Safety', formula: 'Track severe hypoglycemia (< 40 mg/dL) and prolonged hyperglycemia (> 180 mg/dL)', targetText: 'Hypoglycemia 0%; minimize > 180 mg/dL', type: 'lower', unit: '%', target: 0, max: 100, step: 0.1, placeholder: 'e.g., 0.2' },
+      { id: 'sem_2', org: 'SEMICYUC', name: 'Early Enteral Nutrition & DVT Prophylaxis', domain: 'Process', formula: '% of eligible patients initiated within 24–48 hrs', targetText: '> 90–100%', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: 'e.g., 94' },
+      { id: 'sem_3', org: 'SEMICYUC', name: 'Device-Associated HAIs (Composite)', domain: 'Infection (HAI)', formula: 'CLABSI / VAP / CAUTI per 1,000 device-days (enter lowest/avg)', targetText: 'Lowest achievable rate (bench < 3.0)', type: 'lower', unit: '/1k', target: 3.0, step: 0.1, placeholder: 'e.g., 2.4' },
+
+      // 10. NICE — Netherlands (3)
+      { id: 'nice_1', org: 'NICE', name: 'APACHE IV SMR & LOS', domain: 'Outcome', formula: 'Publicly reported annual funnel plots (enter SMR)', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'nice_2', org: 'NICE', name: 'Pain & Delirium Screening', domain: 'Process', formula: 'Shift-level compliance with validated tools', targetText: '> 80–90%', type: 'higher', unit: '%', target: 85, max: 100, step: 1, placeholder: 'e.g., 88' },
+      { id: 'nice_3', org: 'NICE', name: 'Severe Hypoglycemia (< 40 mg/dL)', domain: 'Safety', formula: '% of blood glucose measurements < 40 mg/dL', targetText: '< 1%', type: 'lower', unit: '%', target: 1.0, max: 100, step: 0.1, placeholder: 'e.g., 0.4' },
+
+      // 11. CIHI / CCIS — Canada (2)
+      { id: 'cihi_1', org: 'CIHI', name: 'ED-to-ICU Transfer Time', domain: 'Operational', formula: 'Wait time from ICU admission decision to physical transfer (hours)', targetText: '≤ 4–6 hours', type: 'lower', unit: 'hrs', target: 6.0, step: 0.5, placeholder: 'e.g., 4.5' },
+      { id: 'cihi_2', org: 'CIHI', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '48-hr readmission rate (pair with SMR < 1.0)', targetText: '< 4–5%; SMR < 1.0', type: 'lower', unit: '%', target: 4.5, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+
+      // 12. JIPAD / JSICM — Japan (2)
+      { id: 'jipad_1', org: 'JIPAD', name: 'JIPAD / APACHE III SMR', domain: 'Outcome', formula: 'Risk-adjusted mortality across national cohorts', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.84' },
+      { id: 'jipad_2', org: 'JIPAD', name: 'Early Rehab & Nutrition (< 48 hrs)', domain: 'Process', formula: 'Documented initiation post-admission within 48 hours', targetText: 'Within 48 hours (100% eligible)', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: 'e.g., 86' },
+
+      // 13. AMIB / EPIMED — Brazil (2)
+      { id: 'amib_1', org: 'AMIB', name: 'SMR (SAPS 3)', domain: 'Outcome', formula: 'Risk-adjusted via SAPS 3 (UTIs Brasileiras registry)', targetText: 'SMR < 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.89' },
+      { id: 'amib_2', org: 'AMIB', name: 'Device-Associated HAI Reduction', domain: 'Infection (HAI)', formula: '% reduction from baseline (CLABSI/VAP/CAUTI per 1,000 device-days)', targetText: '≥ 50% reduction from baseline; zero aspirational', type: 'higher', unit: '%', target: 50, max: 100, step: 1, placeholder: 'e.g., 45' }
+    ];
+
+    const STORAGE_KEY = 'sindhu_hospital_icu_qi_monthly_v1';
+    const COMPARE_COLORS = ['#0d9488', '#2563eb', '#ea580c', '#7c3aed'];
+
+    // =========================================================================
+    // 2. SAMPLE EXAMPLE PROFILE (clearly labeled illustrative demo data)
+    // =========================================================================
+    const MONTH_NAMES = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    function createInitialMonthlyPeriods() {
+      const year = 2026;
+      return MONTH_NAMES.map((m, idx) => ({
+        id: `sindhu_${year}_${String(idx + 1).padStart(2, '0')}`,
+        name: `${m} ${year}`,
+        shortLabel: MONTH_SHORT[idx],
+        city: 'Main ICU',
+        beds: 24,
+        period: `${m} ${year}`,
+        isDemo: false,
+        values: {}
+      }));
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      hospitals: [],
+      activeHospitalId: null,
+      activeTab: 'overview',
+      entryOrgId: 'ANZICS',
+      compareIds: []
+    };
+
+    const charts = {};
+    let modalMode = 'create'; // 'create' | 'edit'
+    let confirmCallback = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.hospitals) && parsed.hospitals.length > 0) {
+            state.hospitals = parsed.hospitals;
+            state.activeHospitalId = parsed.activeHospitalId || parsed.hospitals[0].id;
+            state.compareIds = Array.isArray(parsed.compareIds) && parsed.compareIds.length
+              ? parsed.compareIds.filter(id => state.hospitals.some(h => h.id === id))
+              : [state.activeHospitalId];
+            return;
+          }
+        }
+      } catch (e) { /* fallback to memory */ }
+      const months = createInitialMonthlyPeriods();
+      state.hospitals = months;
+      state.activeHospitalId = 'sindhu_2026_12';
+      state.compareIds = ['sindhu_2026_10', 'sindhu_2026_11', 'sindhu_2026_12'];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          hospitals: state.hospitals,
+          activeHospitalId: state.activeHospitalId,
+          compareIds: state.compareIds
+        }));
+      } catch (e) { /* ignore storage quota/sandbox errors */ }
+    }
+
+    function getActiveHospital() {
+      return state.hospitals.find(h => h.id === state.activeHospitalId) || state.hospitals[0];
+    }
+
+    // =========================================================================
+    // 4. SCORING ENGINE
+    // =========================================================================
+    function scoreIndicator(ind, rawVal) {
+      if (rawVal === undefined || rawVal === null || rawVal === '') {
+        return { entered: false, score: null, status: 'empty', label: 'Not Entered' };
+      }
+
+      if (ind.type === 'binary') {
+        if (rawVal === 'yes') return { entered: true, score: 100, status: 'met', label: 'Meets Target' };
+        if (rawVal === 'partial') return { entered: true, score: 50, status: 'near', label: 'Partial' };
+        if (rawVal === 'no') return { entered: true, score: 0, status: 'alert', label: 'Not Met' };
+        return { entered: false, score: null, status: 'empty', label: 'Not Entered' };
+      }
+
+      const val = Number(rawVal);
+      if (Number.isNaN(val)) {
+        return { entered: false, score: null, status: 'empty', label: 'Not Entered' };
+      }
+
+      if (ind.type === 'higher') {
+        const t = ind.target;
+        if (t <= 0) return { entered: true, score: 100, status: 'met', label: 'Meets Target' };
+        const pct = Math.max(0, Math.min(100, (val / t) * 100));
+        if (val >= t) return { entered: true, score: 100, status: 'met', label: 'Meets Target' };
+        if (val >= t * 0.8) return { entered: true, score: Math.round(pct), status: 'near', label: 'Near Target' };
+        return { entered: true, score: Math.round(pct), status: 'alert', label: 'Below Target' };
+      }
+
+      if (ind.type === 'lower') {
+        const t = ind.target;
+        if (t === 0) {
+          if (val <= 0) return { entered: true, score: 100, status: 'met', label: 'Meets Target' };
+          if (val <= 0.5) return { entered: true, score: 70, status: 'near', label: 'Near Target' };
+          return { entered: true, score: Math.max(0, Math.round(100 - val * 40)), status: 'alert', label: 'Above Target' };
+        }
+        if (val <= t) return { entered: true, score: 100, status: 'met', label: 'Meets Target' };
+        const ratio = t / Math.max(val, 0.0001);
+        const s = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+        if (val <= t * 1.25) return { entered: true, score: Math.max(65, s), status: 'near', label: 'Near Target' };
+        return { entered: true, score: s, status: 'alert', label: 'Above Target' };
+      }
+
+      if (ind.type === 'range') {
+        if (val >= ind.min && val <= ind.maxTarget) {
+          return { entered: true, score: 100, status: 'met', label: 'Optimal Range' };
+        }
+        if (val > ind.maxTarget && val <= ind.maxTarget + 5) {
+          return { entered: true, score: 72, status: 'near', label: 'Slightly High' };
+        }
+        if (val < ind.min && val >= ind.min - 10) {
+          return { entered: true, score: 72, status: 'near', label: 'Slightly Low' };
+        }
+        return { entered: true, score: 35, status: 'alert', label: 'Out of Range' };
+      }
+
+      return { entered: false, score: null, status: 'empty', label: 'Not Entered' };
+    }
+
+    function computeOrgStats(hospital, orgId) {
+      const inds = INDICATORS.filter(i => i.org === orgId);
+      let entered = 0, met = 0, near = 0, alert = 0, sum = 0;
+      inds.forEach(ind => {
+        const res = scoreIndicator(ind, hospital.values[ind.id]);
+        if (res.entered) {
+          entered++;
+          sum += res.score;
+          if (res.status === 'met') met++;
+          else if (res.status === 'near') near++;
+          else alert++;
+        }
+      });
+      return {
+        orgId,
+        total: inds.length,
+        entered,
+        met,
+        near,
+        alert,
+        avg: entered > 0 ? Math.round(sum / entered) : null
+      };
+    }
+
+    function computeOverallStats(hospital) {
+      let entered = 0, met = 0, near = 0, alert = 0;
+      INDICATORS.forEach(ind => {
+        const res = scoreIndicator(ind, hospital.values[ind.id]);
+        if (res.entered) {
+          entered++;
+          if (res.status === 'met') met++;
+          else if (res.status === 'near') near++;
+          else alert++;
+        }
+      });
+      const orgStats = ORGANIZATIONS.map(o => computeOrgStats(hospital, o.id));
+      const scoredOrgs = orgStats.filter(s => s.avg !== null);
+      const overallAvg = scoredOrgs.length > 0
+        ? Math.round(scoredOrgs.reduce((acc, s) => acc + s.avg, 0) / scoredOrgs.length)
+        : null;
+      return { total: INDICATORS.length, entered, met, near, alert, overallAvg, orgStats, scoredOrgsCount: scoredOrgs.length };
+    }
+
+    function scoreColor(score) {
+      if (score === null) return '#94a3b8';
+      if (score >= 85) return '#10b981';
+      if (score >= 65) return '#f59e0b';
+      return '#ef4444';
+    }
+
+    function formatValue(ind, rawVal) {
+      if (rawVal === undefined || rawVal === null || rawVal === '') return 'Not Entered';
+      if (ind.type === 'binary') {
+        if (rawVal === 'yes') return 'Met';
+        if (rawVal === 'partial') return 'Partial';
+        if (rawVal === 'no') return 'Not Met';
+        return '—';
+      }
+      if (ind.unit === '%') return `${rawVal}%`;
+      if (ind.unit === 'ratio' || ind.unit === 'SIR') return `${rawVal}`;
+      return `${rawVal} ${ind.unit}`;
+    }
+
+    // =========================================================================
+    // 5. CHART RENDERING (Chart.js)
+    // =========================================================================
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        charts[key] = null;
+      }
+    }
+
+    // Dashed target line plugin for bar charts
+    const targetLinePlugin = {
+      id: 'targetLine100',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.enabled !== true) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea) return;
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = opts.color || '#64748b';
+        if (opts.axis === 'x' && scales.x) {
+          const x = scales.x.getPixelForValue(opts.value);
+          ctx.beginPath();
+          ctx.moveTo(x, chartArea.top);
+          ctx.lineTo(x, chartArea.bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(opts.label || '100%', x, chartArea.top - 6);
+        } else if (opts.axis === 'y' && scales.y) {
+          const y = scales.y.getPixelForValue(opts.value);
+          ctx.beginPath();
+          ctx.moveTo(chartArea.left, y);
+          ctx.lineTo(chartArea.right, y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    };
+    Chart.register(targetLinePlugin);
+
+    // Draws 'Not Entered' directly on empty bars and '% score' on entered bars
+    // so both live charts and downloaded PNGs always label missing values clearly.
+    const barValueLabelPlugin = {
+      id: 'barValueLabels',
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || opts.enabled !== true) return;
+        const { ctx, scales } = chart;
+        const meta = chart.getDatasetMeta(0);
+        if (!meta || !meta.data) return;
+        ctx.save();
+        meta.data.forEach((bar, i) => {
+          const isEntered = opts.enteredFlags ? opts.enteredFlags[i] : false;
+          const val = chart.data.datasets[0].data[i];
+          const text = isEntered
+            ? (opts.customLabels && opts.customLabels[i] ? opts.customLabels[i] : `${val}%`)
+            : 'Not Entered';
+          ctx.font = isEntered ? '600 10px Inter, sans-serif' : '500 10px Inter, sans-serif';
+          if (opts.horizontal) {
+            ctx.textBaseline = 'middle';
+            if (isEntered) {
+              const barW = bar.x - scales.x.left;
+              const textW = ctx.measureText(text).width;
+              if (barW > textW + 14) {
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(text, bar.x - 8, bar.y);
+              } else {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(text, Math.min(bar.x + 6, scales.x.right - textW - 4), bar.y);
+              }
+            } else {
+              ctx.textAlign = 'left';
+              ctx.fillStyle = '#94a3b8';
+              ctx.fillText('Not Entered', scales.x.left + 8, bar.y);
+            }
+          } else {
+            ctx.textAlign = 'center';
+            if (isEntered) {
+              ctx.textBaseline = 'bottom';
+              ctx.fillStyle = '#0f172a';
+              ctx.fillText(text, bar.x, Math.max(bar.y - 4, chart.chartArea.top + 10));
+            } else {
+              ctx.save();
+              ctx.translate(bar.x, scales.y.bottom - 8);
+              ctx.rotate(-Math.PI / 2);
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = '#94a3b8';
+              ctx.fillText('Not Entered', 0, 0);
+              ctx.restore();
+            }
+          }
+        });
+        ctx.restore();
+      }
+    };
+    Chart.register(barValueLabelPlugin);
+
+    function renderOverviewCharts() {
+      const hosp = getActiveHospital();
+      const overall = computeOverallStats(hosp);
+
+      // 1. Horizontal Bar: All 13 Organizations
+      destroyChart('orgBar');
+      const ctxBar = document.getElementById('chartOrgBar');
+      if (ctxBar) {
+        const isNarrow = window.innerWidth < 520;
+        const labels = ORGANIZATIONS.map(o => isNarrow ? o.name.split(' ')[0] : `${o.flag} ${o.name}`);
+        const data = overall.orgStats.map(s => s.avg !== null ? s.avg : 0);
+        const colors = overall.orgStats.map(s => scoreColor(s.avg));
+
+        charts.orgBar = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: `${hosp.name} Alignment (%)`,
+              data,
+              backgroundColor: colors,
+              borderRadius: 6,
+              barPercentage: 0.72,
+              categoryPercentage: 0.85
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 20, right: 18, left: 6 } },
+            onClick: (evt, elems) => {
+              if (elems.length > 0) {
+                const org = ORGANIZATIONS[elems[0].index];
+                state.entryOrgId = org.id;
+                switchTab('entry');
+              }
+            },
+            scales: {
+              x: {
+                min: 0,
+                max: 105,
+                grid: { color: '#f1f5f9' },
+                ticks: { callback: v => `${v}%`, font: { size: 11 } }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { autoSkip: false, font: { size: isNarrow ? 10 : 11, weight: '600' }, color: '#334155' }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              barValueLabels: {
+                enabled: true,
+                horizontal: true,
+                enteredFlags: overall.orgStats.map(s => s.avg !== null),
+                customLabels: overall.orgStats.map(s => s.avg !== null ? `${s.avg}% of ${s.entered}/${s.total}` : 'Not Entered')
+              },
+              targetLine100: { enabled: true, axis: 'x', value: 100, label: '100% Target', color: '#475569' },
+              tooltip: {
+                callbacks: {
+                  label: ctx => {
+                    const s = overall.orgStats[ctx.dataIndex];
+                    if (s.avg === null) return ' Not Entered';
+                    return ` ${s.avg}% alignment (${s.entered}/${s.total} entered · ${s.met} met)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 2. Radar Chart vs 100% International Benchmark
+      destroyChart('radar');
+      const ctxRadar = document.getElementById('chartRadar');
+      if (ctxRadar) {
+        const labels = ORGANIZATIONS.map(o => o.name);
+        const data = overall.orgStats.map(s => s.avg !== null ? s.avg : 0);
+        charts.radar = new Chart(ctxRadar, {
+          type: 'radar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '100% Benchmark',
+                data: ORGANIZATIONS.map(() => 100),
+                fill: false,
+                borderColor: '#94a3b8',
+                borderDash: [5, 4],
+                borderWidth: 1.5,
+                pointRadius: 0
+              },
+              {
+                label: hosp.name,
+                data,
+                fill: true,
+                backgroundColor: 'rgba(13, 148, 136, 0.2)',
+                borderColor: '#0d9488',
+                borderWidth: 2,
+                pointBackgroundColor: '#0d9488',
+                pointRadius: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 9 } },
+                pointLabels: { font: { size: 10, weight: '600' }, color: '#334155' },
+                grid: { color: '#e2e8f0' }
+              }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${ctx.dataset.label}: ${ctx.raw}%`
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // 3. Universal Metric Direct Comparison Chart
+      renderUniversalChart();
+
+      // 4. Domain Breakdown Bar
+      destroyChart('domain');
+      const ctxDomain = document.getElementById('chartDomain');
+      if (ctxDomain) {
+        const domains = ['Outcome', 'Process', 'Infection (HAI)', 'Safety', 'Operational', 'Structure', 'Experience'];
+        const domainScores = domains.map(dom => {
+          const items = INDICATORS.filter(i => i.domain === dom);
+          const scored = items.map(i => scoreIndicator(i, hosp.values[i.id])).filter(r => r.entered);
+          return scored.length ? Math.round(scored.reduce((a, b) => a + b.score, 0) / scored.length) : 0;
+        });
+        const domainCounts = domains.map(dom => {
+          const items = INDICATORS.filter(i => i.domain === dom);
+          return items.map(i => scoreIndicator(i, hosp.values[i.id])).filter(r => r.entered).length;
+        });
+
+        charts.domain = new Chart(ctxDomain, {
+          type: 'bar',
+          data: {
+            labels: domains,
+            datasets: [{
+              label: 'Alignment %',
+              data: domainScores,
+              backgroundColor: ['#0284c7', '#0d9488', '#dc2626', '#f59e0b', '#6366f1', '#0f766e', '#ec4899'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { min: 0, max: 100, ticks: { callback: v => `${v}%`, font: { size: 10 } }, grid: { color: '#f1f5f9' } },
+              y: { grid: { display: false }, ticks: { font: { size: 11, weight: '500' } } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ` ${ctx.raw}% (${domainCounts[ctx.dataIndex]} entered)`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderUniversalChart() {
+      const hosp = getActiveHospital();
+      const group = document.getElementById('universalMetricGroup').value;
+      destroyChart('universal');
+      const ctx = document.getElementById('chartUniversal');
+      if (!ctx) return;
+
+      const v = hosp.values;
+      let labels = [], hospVals = [], targetVals = [], unitLabel = '', note = '';
+
+      if (group === 'hai') {
+        labels = ['CLABSI (ISCCM)', 'CLABSI (ANZICS)', 'CAUTI (ISCCM)', 'VAP (ISCCM)', 'Bacteremia (ICNARC)', 'CLABSI SIR (CDC)'];
+        hospVals = [numOrNull(v.isccm_5), numOrNull(v.anz_5), numOrNull(v.isccm_6), numOrNull(v.isccm_7), numOrNull(v.icn_5), numOrNull(v.cdc_1)];
+        targetVals = [2.5, 1.0, 3.5, 5.0, 1.5, 1.0];
+        unitLabel = 'Rate / SIR (lower is better)';
+      } else if (group === 'smr') {
+        labels = ['ISCCM/NABH', 'CDC/NHSN', 'ANZICS', 'ESICM', 'ICNARC', 'NICE', 'JIPAD', 'AMIB (SAPS 3)'];
+        hospVals = [numOrNull(v.isccm_1), numOrNull(v.cdc_7), numOrNull(v.anz_1), numOrNull(v.esicm_6), numOrNull(v.icn_1), numOrNull(v.nice_1), numOrNull(v.jipad_1), numOrNull(v.amib_1)];
+        targetVals = [1, 1, 1, 1, 1, 1, 1, 1];
+        unitLabel = 'Observed / Predicted Ratio (< 1.0 ideal)';
+      } else if (group === 'flow') {
+        labels = ['Readmit 48h (ISCCM)', 'Readmit 48h (ANZICS)', 'Readmit 48h (ICNARC)', 'After-Hrs (ANZICS)', 'Out-of-Hrs (ICNARC)', 'Delay >6h (ANZICS)', 'Delay >4h (ICNARC)'];
+        hospVals = [numOrNull(v.isccm_3), numOrNull(v.anz_2), numOrNull(v.icn_4), numOrNull(v.anz_3), numOrNull(v.icn_3), numOrNull(v.anz_4), numOrNull(v.icn_2)];
+        targetVals = [4.5, 4.0, 4.0, 15.0, 5.0, 15.0, 10.0];
+        unitLabel = '% (lower is better)';
+      } else {
+        labels = ['Hand Hygiene (DIVI)', 'Hand Hygiene (ISCCM)', 'Abx Policy (ISCCM)', 'Daily Rounds (DIVI)', 'SEP-1 (CDC)', 'SSC Abx <1h', 'DVT/EN (SEMICYUC)'];
+        hospVals = [numOrNull(v.divi_5), numOrNull(v.isccm_8), numOrNull(v.isccm_9), numOrNull(v.divi_1), numOrNull(v.cdc_6), numOrNull(v.ssc_4), numOrNull(v.sem_2)];
+        targetVals = [80, 80, 90, 100, 100, 100, 90];
+        unitLabel = '% (higher is better)';
+      }
+
+      charts.universal = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: hosp.name,
+              data: hospVals.map(x => x === null ? 0 : x),
+              backgroundColor: '#0d9488',
+              borderRadius: 5
+            },
+            {
+              label: 'Org Target / Benchmark',
+              data: targetVals,
+              backgroundColor: '#cbd5e1',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, title: { display: true, text: unitLabel, font: { size: 10 } } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+          },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: c => {
+                  if (c.datasetIndex === 0 && hospVals[c.dataIndex] === null) return ` ${c.dataset.label}: Not Entered`;
+                  return ` ${c.dataset.label}: ${c.raw}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function numOrNull(val) {
+      if (val === undefined || val === null || val === '') return null;
+      const n = Number(val);
+      return Number.isNaN(n) ? null : n;
+    }
+
+    function renderEntryOrgChart() {
+      const hosp = getActiveHospital();
+      const org = ORGANIZATIONS.find(o => o.id === state.entryOrgId);
+      const inds = INDICATORS.filter(i => i.org === org.id);
+      destroyChart('entryOrg');
+      const ctx = document.getElementById('chartEntryOrg');
+      if (!ctx) return;
+
+      const labels = inds.map(i => i.name.length > 26 ? i.name.slice(0, 24) + '…' : i.name);
+      const scores = inds.map(i => {
+        const r = scoreIndicator(i, hosp.values[i.id]);
+        return r.entered ? r.score : 0;
+      });
+      const colors = inds.map(i => {
+        const r = scoreIndicator(i, hosp.values[i.id]);
+        if (!r.entered) return '#e2e8f0';
+        return scoreColor(r.score);
+      });
+
+      charts.entryOrg = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Alignment %',
+            data: scores,
+            backgroundColor: colors,
+            borderRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 105, ticks: { callback: v => `${v}%`, font: { size: 10 } }, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, maxRotation: 35, minRotation: 0 } }
+          },
+          plugins: {
+            legend: { display: false },
+            barValueLabels: {
+              enabled: true,
+              horizontal: false,
+              enteredFlags: inds.map(i => scoreIndicator(i, hosp.values[i.id]).entered)
+            },
+            targetLine100: { enabled: true, axis: 'y', value: 100, color: '#475569' },
+            tooltip: {
+              callbacks: {
+                title: items => inds[items[0].dataIndex].name,
+                label: c => {
+                  const ind = inds[c.dataIndex];
+                  const r = scoreIndicator(ind, hosp.values[ind.id]);
+                  if (!r.entered) return ' Not entered yet';
+                  return ` Score: ${r.score}% (${formatValue(ind, hosp.values[ind.id])} vs. target ${ind.targetText})`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCompareCharts() {
+      const selected = state.hospitals.filter(h => state.compareIds.includes(h.id));
+      destroyChart('compareGrouped');
+      destroyChart('compareRadar');
+
+      const ctxG = document.getElementById('chartCompareGrouped');
+      if (ctxG) {
+        const labels = ORGANIZATIONS.map(o => o.name);
+        const datasets = selected.map((h, idx) => ({
+          label: h.name,
+          data: ORGANIZATIONS.map(o => {
+            const s = computeOrgStats(h, o.id);
+            return s.avg !== null ? s.avg : 0;
+          }),
+          backgroundColor: COMPARE_COLORS[idx % COMPARE_COLORS.length],
+          borderRadius: 4
+        }));
+
+        charts.compareGrouped = new Chart(ctxG, {
+          type: 'bar',
+          data: { labels, datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 105, ticks: { callback: v => `${v}%` }, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+            },
+            plugins: {
+              legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } },
+              targetLine100: { enabled: true, axis: 'y', value: 100, color: '#64748b' }
+            }
+          }
+        });
+      }
+
+      const ctxR = document.getElementById('chartCompareRadar');
+      if (ctxR) {
+        const datasets = [
+          {
+            label: '100% Benchmark',
+            data: ORGANIZATIONS.map(() => 100),
+            fill: false,
+            borderColor: '#94a3b8',
+            borderDash: [5, 4],
+            borderWidth: 1.5,
+            pointRadius: 0
+          },
+          ...selected.map((h, idx) => {
+            const col = COMPARE_COLORS[idx % COMPARE_COLORS.length];
+            return {
+              label: h.name,
+              data: ORGANIZATIONS.map(o => {
+                const s = computeOrgStats(h, o.id);
+                return s.avg !== null ? s.avg : 0;
+              }),
+              fill: true,
+              backgroundColor: col + '22',
+              borderColor: col,
+              borderWidth: 2,
+              pointRadius: 2.5
+            };
+          })
+        ];
+
+        charts.compareRadar = new Chart(ctxR, {
+          type: 'radar',
+          data: { labels: ORGANIZATIONS.map(o => o.name), datasets },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: { min: 0, max: 100, ticks: { stepSize: 25, backdropColor: 'transparent', font: { size: 9 } }, pointLabels: { font: { size: 9.5 } } }
+            },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. UI RENDERERS
+    // =========================================================================
+    function renderHeader() {
+      const sel = document.getElementById('hospitalSelect');
+      sel.innerHTML = state.hospitals.map(h =>
+        `<option value="${h.id}" ${h.id === state.activeHospitalId ? 'selected' : ''}>${escapeHtml(h.name)}</option>`
+      ).join('');
+
+      const active = getActiveHospital();
+      document.getElementById('bannerHospitalName').textContent = `Sindhu Hospital, Hyderabad — ${active.name}`;
+      const metaParts = [];
+      if (active.city) metaParts.push(active.city);
+      if (active.beds) metaParts.push(`${active.beds} ICU beds`);
+      if (active.period) metaParts.push(`Period: ${active.period}`);
+      document.getElementById('bannerHospitalMeta').textContent = metaParts.join(' · ') || 'Custom Hospital Profile';
+      document.getElementById('bannerBadge').textContent = 'SINDHU HOSPITAL · HYDERABAD';
+      renderMonthStrips();
+    }
+
+    function renderMonthStrips() {
+      const html = state.hospitals.map(h => {
+        const isActive = h.id === state.activeHospitalId;
+        const enteredCount = Object.keys(h.values || {}).filter(k => h.values[k] !== '' && h.values[k] !== undefined && h.values[k] !== null).length;
+        const label = h.shortLabel || (h.name.length > 10 ? h.name.slice(0, 10) + '…' : h.name);
+        return `
+          <button data-pick-month="${h.id}" title="${escapeHtml(h.name)} (${enteredCount} entered)" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
+            isActive
+              ? 'bg-slate-900 text-white shadow-sm'
+              : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200'
+          }">
+            <span>${escapeHtml(label)}</span>
+            ${enteredCount > 0 ? `<span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-emerald-500'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+      const ov = document.getElementById('overviewMonthStrip');
+      if (ov) ov.innerHTML = html;
+      const en = document.getElementById('entryMonthStrip');
+      if (en) en.innerHTML = html;
+    }
+
+    function renderOverview() {
+      const hosp = getActiveHospital();
+      const overall = computeOverallStats(hosp);
+
+      document.getElementById('kpiOverallScore').textContent = overall.overallAvg !== null ? `${overall.overallAvg}%` : '—';
+      document.getElementById('kpiOverallHint').textContent = overall.scoredOrgsCount > 0
+        ? `Across ${overall.scoredOrgsCount} of ${ORGANIZATIONS.length} frameworks`
+        : 'No values yet — click Fill / Update Data';
+      document.getElementById('kpiEnteredCount').textContent = overall.entered;
+      document.getElementById('kpiTotalCount').textContent = `/ ${overall.total}`;
+      document.getElementById('kpiEnteredBar').style.width = `${Math.round((overall.entered / overall.total) * 100)}%`;
+      document.getElementById('kpiMetCount').textContent = overall.met;
+      document.getElementById('kpiMetPct').textContent = overall.entered > 0 ? `${Math.round((overall.met / overall.entered) * 100)}%` : '0%';
+      document.getElementById('kpiNearCount').textContent = overall.near;
+      document.getElementById('kpiAlertCount').textContent = overall.alert;
+
+      renderOverviewCharts();
+      renderOrgCards();
+    }
+
+    function renderOrgCards() {
+      const hosp = getActiveHospital();
+      const q = (document.getElementById('orgCardSearch').value || '').toLowerCase().trim();
+      const grid = document.getElementById('orgCardsGrid');
+
+      const filtered = ORGANIZATIONS.filter(o =>
+        !q || o.name.toLowerCase().includes(q) || o.fullName.toLowerCase().includes(q) || o.region.toLowerCase().includes(q)
+      );
+
+      grid.innerHTML = filtered.map(o => {
+        const s = computeOrgStats(hosp, o.id);
+        const badgeCls = s.avg === null ? 'badge-empty' : s.avg >= 85 ? 'badge-met' : s.avg >= 65 ? 'badge-near' : 'badge-alert';
+        const scoreLabel = s.avg === null ? 'Not Entered' : `${s.avg}%`;
+        const barCol = scoreColor(s.avg);
+        const barW = s.avg === null ? 0 : s.avg;
+
+        return `
+          <div class="card card-hover p-4 text-left flex flex-col justify-between w-full">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xl leading-none shrink-0">${o.flag}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(o.name)}</div>
+                    <div class="text-[11px] text-slate-500 truncate">${escapeHtml(o.region)}</div>
+                  </div>
+                </div>
+                <span class="shrink-0 text-xs font-bold px-2 py-0.5 rounded-full tabular-nums ${badgeCls}">${scoreLabel}</span>
+              </div>
+              <p class="mt-2.5 text-[11px] text-slate-600 line-clamp-2">${escapeHtml(o.desc)}</p>
+            </div>
+            <div class="mt-3 pt-3 border-t border-slate-100">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 mb-1.5">
+                <span class="tabular-nums">${s.entered}/${s.total} entered</span>
+                <span class="text-teal-700 font-semibold">${s.met} met · ${s.alert} gap</span>
+              </div>
+              <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden mb-2.5">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${barW}%;background:${barCol}"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span data-open-org="${o.id}" class="text-[11px] font-semibold text-teal-700 hover:underline cursor-pointer">Open &amp; Fill →</span>
+                <span data-org-png="${o.id}" class="no-print inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer" title="Download indicator-wise PNG report">
+                  <i data-lucide="image-down" class="w-3 h-3"></i> Indicator PNG
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderEntryView() {
+      const hosp = getActiveHospital();
+      const orgListEl = document.getElementById('entryOrgList');
+      orgListEl.innerHTML = ORGANIZATIONS.map(o => {
+        const s = computeOrgStats(hosp, o.id);
+        const isActive = o.id === state.entryOrgId;
+        const badgeCls = s.avg === null ? 'text-slate-400' : s.avg >= 85 ? 'text-emerald-600' : s.avg >= 65 ? 'text-amber-600' : 'text-rose-600';
+        return `
+          <button data-select-entry-org="${o.id}" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs font-medium transition cursor-pointer ${isActive ? 'bg-slate-900 text-white' : 'text-slate-700 hover:bg-slate-100'}">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="text-sm leading-none">${o.flag}</span>
+              <span class="truncate">${escapeHtml(o.name)}</span>
+            </span>
+            <span class="shrink-0 tabular-nums font-bold ${isActive ? 'text-teal-300' : badgeCls}">
+              ${s.avg !== null ? `${s.avg}%` : `${s.entered}/${s.total}`}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const org = ORGANIZATIONS.find(o => o.id === state.entryOrgId);
+      const stats = computeOrgStats(hosp, org.id);
+      document.getElementById('entryOrgFlag').textContent = org.flag;
+      document.getElementById('entryOrgTitle').textContent = org.fullName;
+      document.getElementById('entryOrgSubtitle').textContent = org.desc;
+      const badgeEl = document.getElementById('entryOrgBadge');
+      badgeEl.className = `text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums ${stats.avg === null ? 'badge-empty' : stats.avg >= 85 ? 'badge-met' : stats.avg >= 65 ? 'badge-near' : 'badge-alert'}`;
+      badgeEl.textContent = stats.avg !== null ? `${stats.avg}% aligned` : 'Not Entered';
+
+      renderEntryOrgChart();
+      renderEntryFormRows();
+    }
+
+    function renderEntryFormRows() {
+      const hosp = getActiveHospital();
+      const domFilter = document.getElementById('entryDomainFilter').value;
+      const q = (document.getElementById('entrySearch').value || '').toLowerCase().trim();
+
+      const inds = INDICATORS.filter(i => {
+        if (i.org !== state.entryOrgId) return false;
+        if (domFilter !== 'ALL' && i.domain !== domFilter) return false;
+        if (q && !(i.name.toLowerCase().includes(q) || i.formula.toLowerCase().includes(q) || i.targetText.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('entryCountLabel').textContent = `Showing ${inds.length} indicators for ${ORGANIZATIONS.find(o => o.id === state.entryOrgId).name}`;
+
+      const container = document.getElementById('entryFormRows');
+      if (inds.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 text-xs text-slate-500">No indicators match your current filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = inds.map(ind => {
+        const val = hosp.values[ind.id] ?? '';
+        const res = scoreIndicator(ind, val);
+        const badgeCls = res.status === 'met' ? 'badge-met' : res.status === 'near' ? 'badge-near' : res.status === 'alert' ? 'badge-alert' : 'badge-empty';
+
+        let controlHtml = '';
+        if (ind.type === 'binary') {
+          controlHtml = `
+            <select data-ind-id="${ind.id}" class="ind-input w-full sm:w-44 text-xs font-semibold bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500 cursor-pointer">
+              <option value="" ${val === '' ? 'selected' : ''}>Select status...</option>
+              <option value="yes" ${val === 'yes' ? 'selected' : ''}>Met / Yes (100%)</option>
+              <option value="partial" ${val === 'partial' ? 'selected' : ''}>Partial (50%)</option>
+              <option value="no" ${val === 'no' ? 'selected' : ''}>Not Met / No (0%)</option>
+            </select>
+          `;
+        } else {
+          controlHtml = `
+            <div class="flex items-center gap-1.5">
+              <input data-ind-id="${ind.id}" type="number" step="${ind.step || 'any'}" min="0" ${ind.max ? `max="${ind.max}"` : ''} value="${escapeHtml(String(val))}" placeholder="${escapeHtml(ind.placeholder || '')}" class="ind-input w-28 sm:w-32 text-xs font-semibold tabular-nums bg-white border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+              <span class="text-[11px] font-medium text-slate-500 w-10">${escapeHtml(ind.unit)}</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-semibold text-slate-900">${escapeHtml(ind.name)}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-700">${escapeHtml(ind.domain)}</span>
+              </div>
+              <p class="text-[11px] text-slate-600">${escapeHtml(ind.formula)}</p>
+              <p class="text-[11px] text-teal-800 font-medium">Target: ${escapeHtml(ind.targetText)}</p>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 justify-between md:justify-end">
+              ${controlHtml}
+              <span id="status-${ind.id}" class="w-24 text-center text-[11px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${badgeCls}">
+                ${res.entered ? `${res.score}% · ${res.status === 'met' ? 'Met' : res.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompareView() {
+      const box = document.getElementById('compareCheckboxes');
+      box.innerHTML = state.hospitals.map((h, idx) => {
+        const checked = state.compareIds.includes(h.id);
+        const colIdx = state.compareIds.indexOf(h.id);
+        const dotColor = colIdx >= 0 ? COMPARE_COLORS[colIdx % COMPARE_COLORS.length] : '#cbd5e1';
+        return `
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer transition ${checked ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'}">
+            <input type="checkbox" data-compare-id="${h.id}" ${checked ? 'checked' : ''} class="sr-only" />
+            <span class="w-2.5 h-2.5 rounded-full" style="background:${dotColor}"></span>
+            <span>${escapeHtml(h.name)}</span>
+          </label>
+        `;
+      }).join('');
+
+      renderCompareCharts();
+
+      const selected = state.hospitals.filter(h => state.compareIds.includes(h.id));
+      document.getElementById('compareTableHead').innerHTML = `
+        <tr>
+          <th class="py-3 px-4 font-semibold">Organization</th>
+          <th class="py-3 px-4 font-semibold text-center">Benchmark</th>
+          ${selected.map((h, idx) => `
+            <th class="py-3 px-4 font-semibold text-center whitespace-nowrap">
+              <span class="inline-block w-2 h-2 rounded-full mr-1" style="background:${COMPARE_COLORS[idx % COMPARE_COLORS.length]}"></span>
+              ${escapeHtml(h.name)}
+            </th>
+          `).join('')}
+        </tr>
+      `;
+
+      document.getElementById('compareTableBody').innerHTML = ORGANIZATIONS.map(o => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${o.flag} ${escapeHtml(o.name)}</td>
+          <td class="py-2.5 px-4 text-center font-semibold text-slate-500">100%</td>
+          ${selected.map(h => {
+            const s = computeOrgStats(h, o.id);
+            const cls = s.avg === null ? 'text-slate-400' : s.avg >= 85 ? 'text-emerald-700 font-bold' : s.avg >= 65 ? 'text-amber-700 font-bold' : 'text-rose-700 font-bold';
+            return `<td class="py-2.5 px-4 text-center tabular-nums ${cls}">${s.avg !== null ? `${s.avg}% <span class="text-[10px] font-normal text-slate-400">(${s.entered}/${s.total})</span>` : 'Not Entered'}</td>`;
+          }).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function renderReferenceTable() {
+      const hosp = getActiveHospital();
+      const orgFilter = document.getElementById('refOrgFilter').value || 'ALL';
+      const q = (document.getElementById('refSearch').value || '').toLowerCase().trim();
+
+      const ordered = [];
+      ORGANIZATIONS.forEach(o => INDICATORS.forEach(i => { if (i.org === o.id) ordered.push(i); }));
+      const rows = ordered.filter(ind => {
+        if (orgFilter !== 'ALL' && ind.org !== orgFilter) return false;
+        const org = ORGANIZATIONS.find(o => o.id === ind.org);
+        if (q && !(ind.name.toLowerCase().includes(q) || ind.formula.toLowerCase().includes(q) || ind.targetText.toLowerCase().includes(q) || org.fullName.toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+
+      document.getElementById('referenceTableBody').innerHTML = rows.map(ind => {
+        const org = ORGANIZATIONS.find(o => o.id === ind.org);
+        const val = hosp.values[ind.id];
+        const res = scoreIndicator(ind, val);
+        const badgeCls = res.status === 'met' ? 'badge-met' : res.status === 'near' ? 'badge-near' : res.status === 'alert' ? 'badge-alert' : 'badge-empty';
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="py-2.5 px-4 font-semibold text-slate-900 whitespace-nowrap">${org.flag} ${escapeHtml(org.name)}<div class="text-[10px] font-normal text-slate-500">${escapeHtml(org.region)}</div></td>
+            <td class="py-2.5 px-4 font-semibold text-slate-800">${escapeHtml(ind.name)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap"><span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(ind.domain)}</span></td>
+            <td class="py-2.5 px-4 text-slate-600">${escapeHtml(ind.formula)}</td>
+            <td class="py-2.5 px-4 text-teal-800 font-medium">${escapeHtml(ind.targetText)}</td>
+            <td class="py-2.5 px-4 whitespace-nowrap">
+              <span class="inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full tabular-nums ${badgeCls}">
+                ${escapeHtml(formatValue(ind, val))}
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function populateRefOrgFilter() {
+      const sel = document.getElementById('refOrgFilter');
+      sel.innerHTML = `<option value="ALL">All 13 Organizations (83 Indicators)</option>` +
+        ORGANIZATIONS.map(o => `<option value="${o.id}">${o.flag} ${escapeHtml(o.fullName)}</option>`).join('');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['overview', 'entry', 'compare', 'reference'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+
+      if (tabName === 'overview') renderOverview();
+      else if (tabName === 'entry') renderEntryView();
+      else if (tabName === 'compare') renderCompareView();
+      else if (tabName === 'reference') renderReferenceTable();
+      lucide.createIcons();
+    }
+
+    function refreshAll() {
+      renderHeader();
+      if (state.activeTab === 'overview') renderOverview();
+      else if (state.activeTab === 'entry') renderEntryView();
+      else if (state.activeTab === 'compare') renderCompareView();
+      else if (state.activeTab === 'reference') renderReferenceTable();
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 7. MODALS, TOASTS, EXPORTS & HELPERS
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      t.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function openHospitalModal(mode) {
+      modalMode = mode;
+      const modal = document.getElementById('hospitalModal');
+      const wrap = document.getElementById('modalStartOptionWrap');
+      if (mode === 'create') {
+        document.getElementById('modalTitle').textContent = 'Add Sindhu Hospital Audit Period';
+        document.getElementById('inputHospName').value = '';
+        document.getElementById('inputHospCity').value = '';
+        document.getElementById('inputHospBeds').value = '';
+        document.getElementById('inputHospPeriod').value = 'Q4 2026';
+        wrap.classList.remove('hidden');
+      } else {
+        const h = getActiveHospital();
+        document.getElementById('modalTitle').textContent = 'Edit Audit Period Details';
+        document.getElementById('inputHospName').value = h.name || '';
+        document.getElementById('inputHospCity').value = h.city || '';
+        document.getElementById('inputHospBeds').value = h.beds || '';
+        document.getElementById('inputHospPeriod').value = h.period || '';
+        wrap.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('inputHospName').focus(), 50);
+    }
+
+    function openConfirm(title, msg, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = msg;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function openExportTextModal(title, desc, content) {
+      document.getElementById('exportModalTitle').textContent = title;
+      document.getElementById('exportModalDesc').textContent = desc;
+      document.getElementById('exportImgWrap').classList.add('hidden');
+      document.getElementById('exportTextWrap').classList.remove('hidden');
+      document.getElementById('exportTextarea').value = content;
+      document.getElementById('exportModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function wrapTextLines(ctx, text, maxWidth) {
+      const words = String(text || '').split(' ');
+      const lines = [];
+      let line = '';
+      words.forEach(w => {
+        const test = line ? `${line} ${w}` : w;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      });
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function downloadOrgIndicatorPng(orgId) {
+      const h = getActiveHospital();
+      const org = ORGANIZATIONS.find(o => o.id === orgId);
+      if (!org) return;
+      const inds = INDICATORS.filter(i => i.org === orgId);
+      const stats = computeOrgStats(h, orgId);
+
+      const W = 1120;
+      const pad = 40;
+      const rowH = 66;
+      const headerH = 152;
+      const tableHeadH = 38;
+      const footerH = 52;
+      const H = headerH + tableHeadH + inds.length * rowH + footerH + 20;
+
+      const scale = 2; // crisp 2x retina PNG
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      // Header Banner
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, 94);
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(0, 0, W, 5);
+
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '700 11px Inter, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText('SINDHU HOSPITAL, HYDERABAD  ·  DEPARTMENT OF CRITICAL CARE MEDICINE', pad, 20);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 22px Inter, Arial, sans-serif';
+      ctx.fillText(`${org.fullName}`, pad, 40);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 13px Inter, Arial, sans-serif';
+      ctx.fillText(`Audit Month: ${h.name}   ·   Region: ${org.region}`, pad, 68);
+
+      // Summary KPI Strip
+      const kpiY = 104;
+      const kpis = [
+        { label: 'Entered', value: `${stats.entered} / ${stats.total}`, color: '#0284c7' },
+        { label: 'Score (Entered Only)', value: stats.avg !== null ? `${stats.avg}%` : 'Not Entered', color: scoreColor(stats.avg) },
+        { label: 'Meets Target', value: `${stats.met}`, color: '#059669' },
+        { label: 'Near / Watchlist', value: `${stats.near}`, color: '#d97706' },
+        { label: 'Gap / Above Limit', value: `${stats.alert}`, color: '#dc2626' },
+        { label: 'Not Entered', value: `${stats.total - stats.entered}`, color: '#64748b' }
+      ];
+      const boxGap = 10;
+      const boxW = (W - pad * 2 - boxGap * (kpis.length - 1)) / kpis.length;
+      kpis.forEach((k, idx) => {
+        const bx = pad + idx * (boxW + boxGap);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, kpiY, boxW, 42);
+        ctx.strokeRect(bx, kpiY, boxW, 42);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 9px Inter, Arial, sans-serif';
+        ctx.fillText(k.label.toUpperCase(), bx + 10, kpiY + 8);
+        ctx.fillStyle = k.color;
+        ctx.font = '700 14px Inter, Arial, sans-serif';
+        ctx.fillText(k.value, bx + 10, kpiY + 21);
+      });
+
+      // Table Header
+      const tY = headerH + 6;
+      const colX = {
+        idx: pad + 10,
+        name: pad + 42,
+        target: pad + 455,
+        val: pad + 720,
+        status: pad + 865
+      };
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(pad, tY, W - pad * 2, tableHeadH);
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 11px Inter, Arial, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('#', colX.idx, tY + tableHeadH / 2);
+      ctx.fillText('QUALITY INDICATOR & DOMAIN', colX.name, tY + tableHeadH / 2);
+      ctx.fillText('BENCHMARK / TARGET', colX.target, tY + tableHeadH / 2);
+      ctx.fillText('HOSPITAL VALUE', colX.val, tY + tableHeadH / 2);
+      ctx.fillText('STATUS / ALIGNMENT', colX.status, tY + tableHeadH / 2);
+
+      // Indicator Rows
+      inds.forEach((ind, i) => {
+        const y = tY + tableHeadH + i * rowH;
+        const raw = h.values[ind.id];
+        const r = scoreIndicator(ind, raw);
+
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(pad, y, W - pad * 2, rowH);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, y + rowH);
+        ctx.lineTo(W - pad, y + rowH);
+        ctx.stroke();
+
+        // Row #
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px Inter, Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(i + 1), colX.idx, y + rowH / 2);
+
+        // Name + Domain
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 12.5px Inter, Arial, sans-serif';
+        const nameLines = wrapTextLines(ctx, ind.name, 395).slice(0, 2);
+        if (nameLines.length === 1) {
+          ctx.fillText(nameLines[0], colX.name, y + 24);
+          ctx.fillStyle = '#64748b';
+          ctx.font = '500 10.5px Inter, Arial, sans-serif';
+          ctx.fillText(ind.domain, colX.name, y + 43);
+        } else {
+          ctx.fillText(nameLines[0], colX.name, y + 18);
+          ctx.fillText(nameLines[1], colX.name, y + 34);
+          ctx.fillStyle = '#64748b';
+          ctx.font = '500 10px Inter, Arial, sans-serif';
+          ctx.fillText(ind.domain, colX.name, y + 51);
+        }
+
+        // Target
+        ctx.fillStyle = '#0f766e';
+        ctx.font = '500 11px Inter, Arial, sans-serif';
+        const tgtLines = wrapTextLines(ctx, ind.targetText, 248).slice(0, 2);
+        if (tgtLines.length === 1) {
+          ctx.fillText(tgtLines[0], colX.target, y + rowH / 2);
+        } else {
+          ctx.fillText(tgtLines[0], colX.target, y + rowH / 2 - 8);
+          ctx.fillText(tgtLines[1], colX.target, y + rowH / 2 + 8);
+        }
+
+        // Hospital Value
+        ctx.fillStyle = r.entered ? '#0f172a' : '#94a3b8';
+        ctx.font = r.entered ? '700 13px Inter, Arial, sans-serif' : '500 11.5px Inter, Arial, sans-serif';
+        ctx.fillText(r.entered ? formatValue(ind, raw) : 'Not Entered', colX.val, y + rowH / 2);
+
+        // Status Pill
+        const pillBg = r.status === 'met' ? '#ecfdf5' : r.status === 'near' ? '#fffbeb' : r.status === 'alert' ? '#fef2f2' : '#f1f5f9';
+        const pillFg = r.status === 'met' ? '#047857' : r.status === 'near' ? '#b45309' : r.status === 'alert' ? '#b91c1c' : '#64748b';
+        const pillBorder = r.status === 'met' ? '#a7f3d0' : r.status === 'near' ? '#fde68a' : r.status === 'alert' ? '#fecaca' : '#e2e8f0';
+        const pillText = r.entered ? `${r.score}% · ${r.status === 'met' ? 'Meets' : r.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered';
+        ctx.fillStyle = pillBg;
+        ctx.strokeStyle = pillBorder;
+        ctx.fillRect(colX.status, y + 18, 130, 30);
+        ctx.strokeRect(colX.status, y + 18, 130, 30);
+        ctx.fillStyle = pillFg;
+        ctx.font = '700 11px Inter, Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(pillText, colX.status + 65, y + 33);
+        ctx.textAlign = 'left';
+      });
+
+      // Outer border around table
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(pad, tY, W - pad * 2, tableHeadH + inds.length * rowH);
+
+      // Footer note
+      const fY = tY + tableHeadH + inds.length * rowH + 22;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 11px Inter, Arial, sans-serif';
+      ctx.fillText('Note: Overall organization score reflects entered indicators only. Any indicator without data is explicitly labeled "Not Entered".', pad, fY);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '400 10px Inter, Arial, sans-serif';
+      ctx.fillText('Sindhu Hospital, Hyderabad  ·  Exclusive ICU Quality Audit Portal', pad, fY + 17);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      try {
+        const a = document.createElement('a');
+        const mSlug = h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        a.download = `sindhu_hospital_${org.id.toLowerCase()}_${mSlug}_indicators.png`;
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) { /* preview fallback handles save */ }
+      openExportImageModal(`${org.name} — Indicator Report (PNG)`, dataUrl);
+    }
+
+    function downloadConsolidatedReportPng() {
+      const h = getActiveHospital();
+      const overall = computeOverallStats(h);
+      const W = 1120;
+      const pad = 40;
+      const headerH = 158;
+      const orgRowH = 42;
+      const orgTableHeadH = 36;
+      const orgSectionH = 26 + orgTableHeadH + ORGANIZATIONS.length * orgRowH;
+      const snapSectionH = 148;
+      const footerH = 54;
+      const H = headerH + orgSectionH + snapSectionH + footerH + 24;
+
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = W * scale;
+      canvas.height = H * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Canvas background
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, W, H);
+
+      // Top dark banner
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, W, 98);
+      ctx.fillStyle = '#0d9488';
+      ctx.fillRect(0, 0, W, 5);
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#5eead4';
+      ctx.font = '700 11px Inter, Arial, sans-serif';
+      ctx.fillText('SINDHU HOSPITAL, HYDERABAD  ·  DEPARTMENT OF CRITICAL CARE MEDICINE', pad, 20);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '700 24px Inter, Arial, sans-serif';
+      ctx.fillText('Consolidated ICU Quality Benchmark Report', pad, 40);
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '500 13px Inter, Arial, sans-serif';
+      const meta = [`Audit Month: ${h.name}`, h.city || 'Main ICU', h.beds ? `${h.beds} ICU Beds` : ''].filter(Boolean).join('   ·   ');
+      ctx.fillText(meta, pad, 70);
+
+      // Overall KPI Strip
+      const kpiY = 108;
+      const kpis = [
+        { label: 'Entered Indicators', value: `${overall.entered} / ${overall.total}`, color: '#0284c7' },
+        { label: 'Avg Alignment (Entered)', value: overall.overallAvg !== null ? `${overall.overallAvg}%` : 'Not Entered', color: scoreColor(overall.overallAvg) },
+        { label: 'Meets Target', value: `${overall.met}`, color: '#059669' },
+        { label: 'Near / Watchlist', value: `${overall.near}`, color: '#d97706' },
+        { label: 'Gap / Above Limit', value: `${overall.alert}`, color: '#dc2626' },
+        { label: 'Not Entered', value: `${overall.total - overall.entered}`, color: '#64748b' }
+      ];
+      const boxGap = 10;
+      const boxW = (W - pad * 2 - boxGap * (kpis.length - 1)) / kpis.length;
+      kpis.forEach((k, idx) => {
+        const bx = pad + idx * (boxW + boxGap);
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.fillRect(bx, kpiY, boxW, 42);
+        ctx.strokeRect(bx, kpiY, boxW, 42);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 9px Inter, Arial, sans-serif';
+        ctx.fillText(k.label.toUpperCase(), bx + 10, kpiY + 8);
+        ctx.fillStyle = k.color;
+        ctx.font = '700 14px Inter, Arial, sans-serif';
+        ctx.fillText(k.value, bx + 10, kpiY + 21);
+      });
+
+      // Section 1: All 13 Organizations Summary Table
+      let curY = headerH + 10;
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 13px Inter, Arial, sans-serif';
+      ctx.fillText('1. ORGANIZATION-WISE BENCHMARK SUMMARY (ALL 13 FRAMEWORKS)', pad, curY);
+      curY += 22;
+
+      const colX = {
+        idx: pad + 12,
+        org: pad + 42,
+        region: pad + 265,
+        entered: pad + 400,
+        counts: pad + 495,
+        bar: pad + 675,
+        score: pad + 925
+      };
+
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillRect(pad, curY, W - pad * 2, orgTableHeadH);
+      ctx.fillStyle = '#334155';
+      ctx.font = '700 10.5px Inter, Arial, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('#', colX.idx, curY + orgTableHeadH / 2);
+      ctx.fillText('ORGANIZATION', colX.org, curY + orgTableHeadH / 2);
+      ctx.fillText('REGION', colX.region, curY + orgTableHeadH / 2);
+      ctx.fillText('ENTERED', colX.entered, curY + orgTableHeadH / 2);
+      ctx.fillText('MET / NEAR / GAP', colX.counts, curY + orgTableHeadH / 2);
+      ctx.fillText('ALIGNMENT BAR', colX.bar, curY + orgTableHeadH / 2);
+      ctx.fillText('SCORE', colX.score, curY + orgTableHeadH / 2);
+
+      curY += orgTableHeadH;
+      ORGANIZATIONS.forEach((o, i) => {
+        const s = computeOrgStats(h, o.id);
+        const y = curY + i * orgRowH;
+        ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#f8fafc';
+        ctx.fillRect(pad, y, W - pad * 2, orgRowH);
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(pad, y + orgRowH);
+        ctx.lineTo(W - pad, y + orgRowH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px Inter, Arial, sans-serif';
+        ctx.fillText(String(i + 1), colX.idx, y + orgRowH / 2);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '700 12px Inter, Arial, sans-serif';
+        ctx.fillText(o.name, colX.org, y + orgRowH / 2);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '500 11px Inter, Arial, sans-serif';
+        ctx.fillText(o.region, colX.region, y + orgRowH / 2);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = '600 11.5px Inter, Arial, sans-serif';
+        ctx.fillText(`${s.entered} / ${s.total}`, colX.entered, y + orgRowH / 2);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '500 11px Inter, Arial, sans-serif';
+        ctx.fillText(s.entered > 0 ? `${s.met} met · ${s.near} near · ${s.alert} gap` : 'Not Entered', colX.counts, y + orgRowH / 2);
+
+        // Bar
+        const barWMax = 215;
+        const barY = y + orgRowH / 2 - 6;
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(colX.bar, barY, barWMax, 12);
+        if (s.avg !== null) {
+          ctx.fillStyle = scoreColor(s.avg);
+          ctx.fillRect(colX.bar, barY, Math.max(4, (barWMax * s.avg) / 100), 12);
+        }
+
+        // Score Pill
+        if (s.avg !== null) {
+          ctx.fillStyle = scoreColor(s.avg);
+          ctx.font = '700 12px Inter, Arial, sans-serif';
+          ctx.fillText(`${s.avg}% (${s.entered}/${s.total})`, colX.score, y + orgRowH / 2);
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '500 11px Inter, Arial, sans-serif';
+          ctx.fillText('Not Entered', colX.score, y + orgRowH / 2);
+        }
+      });
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.strokeRect(pad, headerH + 32, W - pad * 2, orgTableHeadH + ORGANIZATIONS.length * orgRowH);
+
+      // Section 2: Key Universal ICU Metrics Snapshot
+      curY += ORGANIZATIONS.length * orgRowH + 22;
+      ctx.textBaseline = 'top';
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 13px Inter, Arial, sans-serif';
+      ctx.fillText('2. KEY UNIVERSAL METRICS SNAPSHOT (CORE SAFETY, HAI & OUTCOME KPIs)', pad, curY);
+      curY += 22;
+
+      const snapItems = [
+        { label: 'SMR (ANZICS / ANZROD)', ind: 'anz_1' },
+        { label: 'SMR (ISCCM / NABH)', ind: 'isccm_1' },
+        { label: 'CLABSI (ANZICS /1k)', ind: 'anz_5' },
+        { label: 'CLABSI (ISCCM /1k)', ind: 'isccm_5' },
+        { label: 'CAUTI (ISCCM /1k)', ind: 'isccm_6' },
+        { label: 'VAP (ISCCM /1k)', ind: 'isccm_7' },
+        { label: 'Readmit 48h (ISCCM)', ind: 'isccm_3' },
+        { label: 'Hand Hygiene (ISCCM)', ind: 'isccm_8' }
+      ];
+      const sw = (W - pad * 2 - 12 * 3) / 4;
+      snapItems.forEach((item, idx) => {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4);
+        const sx = pad + col * (sw + 12);
+        const sy = curY + row * 56;
+        const indObj = INDICATORS.find(x => x.id === item.ind);
+        const raw = h.values[item.ind];
+        const r = scoreIndicator(indObj, raw);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = r.entered ? scoreColor(r.score) : '#e2e8f0';
+        ctx.lineWidth = r.entered ? 1.5 : 1;
+        ctx.fillRect(sx, sy, sw, 48);
+        ctx.strokeRect(sx, sy, sw, 48);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '600 9.5px Inter, Arial, sans-serif';
+        ctx.fillText(item.label.toUpperCase(), sx + 10, sy + 8);
+
+        ctx.fillStyle = r.entered ? '#0f172a' : '#94a3b8';
+        ctx.font = r.entered ? '700 14px Inter, Arial, sans-serif' : '500 12px Inter, Arial, sans-serif';
+        ctx.fillText(r.entered ? formatValue(indObj, raw) : 'Not Entered', sx + 10, sy + 24);
+
+        if (r.entered) {
+          ctx.fillStyle = scoreColor(r.score);
+          ctx.font = '700 10px Inter, Arial, sans-serif';
+          ctx.textAlign = 'right';
+          ctx.fillText(r.status === 'met' ? 'Meets' : r.status === 'near' ? 'Near' : 'Gap', sx + sw - 10, sy + 27);
+          ctx.textAlign = 'left';
+        }
+      });
+
+      // Footer
+      const fy = H - 38;
+      ctx.fillStyle = '#64748b';
+      ctx.font = '500 10.5px Inter, Arial, sans-serif';
+      ctx.fillText('Note: Organization scores reflect entered indicators only. Any blank indicator is explicitly labeled "Not Entered".', pad, fy);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '400 10px Inter, Arial, sans-serif';
+      ctx.fillText('Sindhu Hospital, Hyderabad  ·  Exclusive ICU Quality Audit Portal  ·  Order: ANZICS → ISCCM → Others', pad, fy + 16);
+
+      const dataUrl = canvas.toDataURL('image/png');
+      try {
+        const a = document.createElement('a');
+        const mSlug = h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        a.download = `sindhu_hospital_consolidated_icu_report_${mSlug}.png`;
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) { /* preview modal handles save */ }
+      openExportImageModal(`Consolidated Report — ${h.name} (PNG)`, dataUrl);
+    }
+
+    function openExportImageModal(title, dataUrl) {
+      document.getElementById('exportModalTitle').textContent = title;
+      document.getElementById('exportModalDesc').textContent = 'Direct download attempted. If your browser blocks downloads in this view, save the image below.';
+      document.getElementById('exportTextWrap').classList.add('hidden');
+      document.getElementById('exportImgWrap').classList.remove('hidden');
+      document.getElementById('exportPreviewImg').src = dataUrl;
+      document.getElementById('exportModal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function downloadFile(content, filename, mime) {
+      try {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) { /* fallback handled by modal */ }
+      openExportTextModal(
+        `Export: ${filename}`,
+        'If your browser blocks direct file downloads in this preview, click Copy All below to paste into Excel or Google Sheets.',
+        content
+      );
+    }
+
+    function downloadChartPng(canvasId) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const h = getActiveHospital();
+      const overall = computeOverallStats(h);
+      const titleMap = {
+        chartOrgBar: 'Organization-Wise Benchmark Alignment (%)',
+        chartRadar: 'Global Framework Radar Profile',
+        chartUniversal: 'Core Universal Metrics: Sindhu Hospital vs. Targets',
+        chartDomain: 'Alignment Score by Care Domain',
+        chartEntryOrg: `${(ORGANIZATIONS.find(o => o.id === state.entryOrgId) || {}).fullName || 'Organization'} — Indicator Chart`,
+        chartCompareGrouped: 'Period-Wise Benchmark Trend (%)',
+        chartCompareRadar: 'Period Radar Overlay'
+      };
+      const chartTitle = titleMap[canvasId] || 'ICU Quality Benchmark Chart';
+      const pad = Math.round(canvas.width * 0.025) || 24;
+      const headerH = 74;
+      const footerH = 38;
+      const tmp = document.createElement('canvas');
+      tmp.width = canvas.width + pad * 2;
+      tmp.height = canvas.height + headerH + footerH;
+      const ctx = tmp.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, tmp.width, tmp.height);
+
+      // Brand header bar
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, tmp.width, 5);
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 18px Inter, Arial, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`Sindhu Hospital, Hyderabad — ${h.name}`, pad, 16);
+      ctx.fillStyle = '#475569';
+      ctx.font = '500 13px Inter, Arial, sans-serif';
+      ctx.fillText(`${chartTitle}  ·  ${overall.entered}/${overall.total} indicators entered  (blank = Not Entered)`, pad, 42);
+
+      // Subtle divider
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(pad, headerH - 6);
+      ctx.lineTo(tmp.width - pad, headerH - 6);
+      ctx.stroke();
+
+      // Chart graphic
+      ctx.drawImage(canvas, pad, headerH);
+
+      // Footer
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '400 11px Inter, Arial, sans-serif';
+      ctx.fillText('Department of Critical Care Medicine · Benchmarked vs. 13 international frameworks (ANZICS → ISCCM → others)', pad, headerH + canvas.height + 12);
+
+      const dataUrl = tmp.toDataURL('image/png');
+      try {
+        const a = document.createElement('a');
+        const hospSlug = (getActiveHospital().name || 'hospital').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        a.download = `${hospSlug}_${canvasId}.png`;
+        a.href = dataUrl;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      } catch (e) { /* fallback handled by modal */ }
+      openExportImageModal('Chart Image (PNG)', dataUrl);
+    }
+
+    function copyTextFallback(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Summary copied to clipboard')).catch(() => execCopy(text));
+      } else {
+        execCopy(text);
+      }
+    }
+    function execCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Summary copied to clipboard'); } catch (e) { showToast('Copy not supported here'); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 8. EVENT BINDINGS
+    // =========================================================================
+    function bindEvents() {
+      // Navigation
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Banner quick fill
+      document.getElementById('btnBannerQuickFill').addEventListener('click', () => switchTab('entry'));
+      document.getElementById('btnConsolidatedReport').addEventListener('click', downloadConsolidatedReportPng);
+      document.getElementById('btnMenuConsolidated').addEventListener('click', downloadConsolidatedReportPng);
+
+      // Hospital switcher
+      document.getElementById('hospitalSelect').addEventListener('change', e => {
+        state.activeHospitalId = e.target.value;
+        saveState();
+        refreshAll();
+      });
+
+      // Modal triggers
+      document.getElementById('btnNewHospital').addEventListener('click', () => openHospitalModal('create'));
+      document.getElementById('btnCompareAddHospital').addEventListener('click', () => openHospitalModal('create'));
+      document.getElementById('btnRenameHospital').addEventListener('click', () => openHospitalModal('edit'));
+      document.getElementById('btnCloseModal').addEventListener('click', () => document.getElementById('hospitalModal').classList.add('hidden'));
+      document.getElementById('btnCancelModal').addEventListener('click', () => document.getElementById('hospitalModal').classList.add('hidden'));
+
+      document.getElementById('hospitalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('inputHospName').value.trim();
+        if (!name) return;
+        const city = document.getElementById('inputHospCity').value.trim();
+        const beds = Number(document.getElementById('inputHospBeds').value) || null;
+        const period = document.getElementById('inputHospPeriod').value.trim();
+
+        if (modalMode === 'create') {
+          const initMode = document.querySelector('input[name="initMode"]:checked').value;
+          const values = initMode === 'clone' ? { ...getActiveHospital().values } : {};
+          const newHosp = {
+            id: `hosp_${Date.now()}`,
+            name, city, beds, period,
+            isDemo: false,
+            values
+          };
+          state.hospitals.push(newHosp);
+          state.activeHospitalId = newHosp.id;
+          if (state.compareIds.length < 4) state.compareIds.push(newHosp.id);
+          saveState();
+          document.getElementById('hospitalModal').classList.add('hidden');
+          showToast(`Created "${name}"`);
+          if (initMode === 'blank') switchTab('entry');
+          else refreshAll();
+        } else {
+          const active = getActiveHospital();
+          active.name = name;
+          active.city = city;
+          active.beds = beds;
+          active.period = period;
+          active.isDemo = false;
+          saveState();
+          document.getElementById('hospitalModal').classList.add('hidden');
+          showToast('Hospital details updated');
+          refreshAll();
+        }
+      });
+
+      // Confirm modal
+      document.getElementById('btnConfirmCancel').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        confirmCallback = null;
+      });
+      document.getElementById('btnConfirmOk').addEventListener('click', () => {
+        document.getElementById('confirmModal').classList.add('hidden');
+        if (typeof confirmCallback === 'function') confirmCallback();
+        confirmCallback = null;
+      });
+
+      // Actions dropdown
+      const dropdown = document.getElementById('actionsDropdown');
+      document.getElementById('btnActionsMenu').addEventListener('click', e => {
+        e.stopPropagation();
+        dropdown.classList.toggle('hidden');
+      });
+      document.addEventListener('click', () => dropdown.classList.add('hidden'));
+
+      function getOrderedIndicators() {
+        const out = [];
+        ORGANIZATIONS.forEach(o => {
+          INDICATORS.forEach(ind => { if (ind.org === o.id) out.push(ind); });
+        });
+        return out;
+      }
+
+      function exportActiveHospitalCSV() {
+        const h = getActiveHospital();
+        const header = ['Hospital', 'Organization', 'Region', 'Indicator', 'Domain', 'Formula', 'Target', 'Entered Value', 'Alignment %', 'Status'];
+        const rows = getOrderedIndicators().map(ind => {
+          const org = ORGANIZATIONS.find(o => o.id === ind.org);
+          const raw = h.values[ind.id];
+          const r = scoreIndicator(ind, raw);
+          const displayVal = r.entered ? formatValue(ind, raw) : 'Not Entered';
+          const scoreVal = r.entered ? `${r.score}%` : 'Not Entered';
+          return [h.name, org.name, org.region, ind.name, ind.domain, ind.formula, ind.targetText, displayVal, scoreVal, r.label]
+            .map(c => `"${String(c).replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = [header.join(','), ...rows].join('\n');
+        const slug = h.name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+        downloadFile(csv, `sindhu_hospital_hyderabad_${slug}_icu_qi.csv`, 'text/csv;charset=utf-8;');
+        showToast('Comparison CSV downloaded (unentered marked "Not Entered")');
+      }
+
+      function exportComparisonCSV() {
+        const selected = state.hospitals.filter(h => state.compareIds.includes(h.id));
+        const header = ['Organization', 'Region', 'Indicator', 'Domain', 'Target'];
+        selected.forEach(h => {
+          header.push(`${h.name} (Value)`);
+          header.push(`${h.name} (Alignment %)`);
+          header.push(`${h.name} (Status)`);
+        });
+        const rows = getOrderedIndicators().map(ind => {
+          const org = ORGANIZATIONS.find(o => o.id === ind.org);
+          const cols = [org.name, org.region, ind.name, ind.domain, ind.targetText];
+          selected.forEach(h => {
+            const raw = h.values[ind.id];
+            const r = scoreIndicator(ind, raw);
+            cols.push(r.entered ? formatValue(ind, raw) : 'Not Entered');
+            cols.push(r.entered ? `${r.score}%` : 'Not Entered');
+            cols.push(r.label);
+          });
+          return cols.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',');
+        });
+        const csv = [header.join(','), ...rows].join('\n');
+        downloadFile(csv, 'sindhu_hospital_period_comparison.csv', 'text/csv;charset=utf-8;');
+        showToast('Multi-hospital comparison CSV downloaded');
+      }
+
+      document.getElementById('btnExportCSV').addEventListener('click', exportActiveHospitalCSV);
+      document.getElementById('btnEntryExportCSV').addEventListener('click', exportActiveHospitalCSV);
+      document.getElementById('btnEntryOrgReportPng').addEventListener('click', () => downloadOrgIndicatorPng(state.entryOrgId));
+      document.getElementById('btnCompareExportCSV').addEventListener('click', exportComparisonCSV);
+
+      document.getElementById('btnExportJSON').addEventListener('click', () => {
+        downloadFile(JSON.stringify({ hospitals: state.hospitals, activeHospitalId: state.activeHospitalId }, null, 2), 'sindhu_hospital_icu_qi_backup.json', 'application/json');
+        showToast('JSON backup downloaded');
+      });
+
+      document.getElementById('btnImportJSON').addEventListener('click', () => {
+        document.getElementById('jsonFileInput').click();
+      });
+
+      document.getElementById('jsonFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !Array.isArray(parsed.hospitals) || !parsed.hospitals.length) throw new Error('Invalid');
+            state.hospitals = parsed.hospitals;
+            state.activeHospitalId = parsed.activeHospitalId || parsed.hospitals[0].id;
+            state.compareIds = [state.activeHospitalId];
+            saveState();
+            refreshAll();
+            showToast(`Imported ${parsed.hospitals.length} hospital profile(s)`);
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnCopySummary').addEventListener('click', () => {
+        const h = getActiveHospital();
+        const overall = computeOverallStats(h);
+        const lines = [
+          `Sindhu Hospital, Hyderabad — ICU Quality Summary (${h.name})`,
+          `Overall Alignment: ${overall.overallAvg ?? 'N/A'}% (${overall.entered}/${overall.total} indicators entered | ${overall.met} met, ${overall.near} near, ${overall.alert} gap)`,
+          '',
+          ...ORGANIZATIONS.map(o => {
+            const s = computeOrgStats(h, o.id);
+            return `• ${o.name} (${o.region}): ${s.avg !== null ? `${s.avg}%` : 'Not Entered'} [${s.entered}/${s.total} entered]`;
+          })
+        ];
+        copyTextFallback(lines.join('\n'));
+      });
+
+      document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
+
+      document.getElementById('btnClearValues').addEventListener('click', () => {
+        const h = getActiveHospital();
+        openConfirm('Clear Hospital Values?', `This will erase all entered quality indicator values for "${h.name}".`, () => {
+          h.values = {};
+          h.isDemo = false;
+          saveState();
+          refreshAll();
+          showToast('All values cleared');
+        });
+      });
+
+      document.getElementById('btnDeleteHospital').addEventListener('click', () => {
+        if (state.hospitals.length <= 1) {
+          showToast('Keep at least one audit period');
+          return;
+        }
+        const h = getActiveHospital();
+        openConfirm('Delete Hospital Profile?', `Permanently remove "${h.name}" and its saved metrics?`, () => {
+          state.hospitals = state.hospitals.filter(x => x.id !== h.id);
+          state.compareIds = state.compareIds.filter(id => id !== h.id);
+          state.activeHospitalId = state.hospitals[0].id;
+          if (!state.compareIds.length) state.compareIds = [state.activeHospitalId];
+          saveState();
+          refreshAll();
+          showToast('Hospital deleted');
+        });
+      });
+
+      // Guide modal
+      const guideModal = document.getElementById('guideModal');
+      document.getElementById('btnOpenGuide').addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+        lucide.createIcons();
+      });
+      document.getElementById('btnCloseGuide').addEventListener('click', () => guideModal.classList.add('hidden'));
+      document.getElementById('btnGuideGotIt').addEventListener('click', () => guideModal.classList.add('hidden'));
+
+      // Export fallback modal
+      const exportModal = document.getElementById('exportModal');
+      document.getElementById('btnCloseExportModal').addEventListener('click', () => exportModal.classList.add('hidden'));
+      document.getElementById('btnCopyExportText').addEventListener('click', () => {
+        copyTextFallback(document.getElementById('exportTextarea').value);
+      });
+      document.getElementById('btnModalExportCsv').addEventListener('click', () => {
+        exportActiveHospitalCSV();
+      });
+      document.getElementById('btnModalPrintPdf').addEventListener('click', () => {
+        exportModal.classList.add('hidden');
+        window.print();
+      });
+
+      // 3-step workflow shortcuts
+      document.querySelectorAll('[data-step-action]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const act = btn.dataset.stepAction;
+          if (act === 'new') openHospitalModal('create');
+          else if (act === 'entry') switchTab('entry');
+          else if (act === 'compare') switchTab('compare');
+        });
+      });
+
+      // Download chart PNG buttons
+      document.addEventListener('click', e => {
+        const dlBtn = e.target.closest('[data-download-chart]');
+        if (dlBtn) {
+          downloadChartPng(dlBtn.dataset.downloadChart);
+          return;
+        }
+        const orgPngBtn = e.target.closest('[data-org-png]');
+        if (orgPngBtn) {
+          downloadOrgIndicatorPng(orgPngBtn.dataset.orgPng);
+          return;
+        }
+        const orgCard = e.target.closest('[data-open-org]');
+        if (orgCard) {
+          state.entryOrgId = orgCard.dataset.openOrg;
+          switchTab('entry');
+          return;
+        }
+        const pickMonthBtn = e.target.closest('[data-pick-month]');
+        if (pickMonthBtn) {
+          state.activeHospitalId = pickMonthBtn.dataset.pickMonth;
+          saveState();
+          refreshAll();
+          return;
+        }
+        const entryOrgBtn = e.target.closest('[data-select-entry-org]');
+        if (entryOrgBtn) {
+          state.entryOrgId = entryOrgBtn.dataset.selectEntryOrg;
+          renderEntryView();
+          return;
+        }
+      });
+
+      // Live input updates in Enter Indicators tab (instant chart re-render!)
+      document.getElementById('entryFormRows').addEventListener('input', handleIndicatorChange);
+      document.getElementById('entryFormRows').addEventListener('change', handleIndicatorChange);
+
+      function handleIndicatorChange(e) {
+        const el = e.target.closest('.ind-input');
+        if (!el) return;
+        const indId = el.dataset.indId;
+        const ind = INDICATORS.find(i => i.id === indId);
+        const h = getActiveHospital();
+        h.isDemo = false;
+
+        if (el.value === '') delete h.values[indId];
+        else h.values[indId] = ind.type === 'binary' ? el.value : Number(el.value);
+
+        saveState();
+
+        // Update row status badge inline
+        const res = scoreIndicator(ind, h.values[indId]);
+        const badge = document.getElementById(`status-${indId}`);
+        if (badge) {
+          const badgeCls = res.status === 'met' ? 'badge-met' : res.status === 'near' ? 'badge-near' : res.status === 'alert' ? 'badge-alert' : 'badge-empty';
+          badge.className = `w-24 text-center text-[11px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${badgeCls}`;
+          badge.textContent = res.entered ? `${res.score}% · ${res.status === 'met' ? 'Met' : res.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered';
+        }
+
+        // Update org badge + sidebar score + live chart immediately
+        const org = ORGANIZATIONS.find(o => o.id === state.entryOrgId);
+        const stats = computeOrgStats(h, org.id);
+        const badgeEl = document.getElementById('entryOrgBadge');
+        badgeEl.className = `text-xs font-bold px-2.5 py-0.5 rounded-full tabular-nums ${stats.avg === null ? 'badge-empty' : stats.avg >= 85 ? 'badge-met' : stats.avg >= 65 ? 'badge-near' : 'badge-alert'}`;
+        badgeEl.textContent = stats.avg !== null ? `${stats.avg}% aligned` : 'Not Entered';
+
+        const sideBtn = document.querySelector(`[data-select-entry-org="${org.id}"] span:last-child`);
+        if (sideBtn) sideBtn.textContent = stats.avg !== null ? `${stats.avg}%` : `${stats.entered}/${stats.total}`;
+
+        renderEntryOrgChart();
+        document.getElementById('bannerBadge').textContent = 'SINDHU HOSPITAL · HYDERABAD';
+        renderMonthStrips();
+      }
+
+      // Filters
+      document.getElementById('universalMetricGroup').addEventListener('change', renderUniversalChart);
+      document.getElementById('orgCardSearch').addEventListener('input', renderOrgCards);
+      document.getElementById('entryDomainFilter').addEventListener('change', renderEntryFormRows);
+      document.getElementById('entrySearch').addEventListener('input', renderEntryFormRows);
+      document.getElementById('refOrgFilter').addEventListener('change', renderReferenceTable);
+      document.getElementById('refSearch').addEventListener('input', renderReferenceTable);
+
+      // Compare hospital checkboxes
+      document.getElementById('compareCheckboxes').addEventListener('change', e => {
+        const cb = e.target.closest('input[data-compare-id]');
+        if (!cb) return;
+        const id = cb.dataset.compareId;
+        if (cb.checked) {
+          if (state.compareIds.length >= 4) {
+            cb.checked = false;
+            showToast('Maximum 4 audit periods can be compared at once');
+            return;
+          }
+          if (!state.compareIds.includes(id)) state.compareIds.push(id);
+        } else {
+          if (state.compareIds.length <= 1) {
+            cb.checked = true;
+            showToast('Select at least 1 audit period');
+            return;
+          }
+          state.compareIds = state.compareIds.filter(x => x !== id);
+        }
+        saveState();
+        renderCompareView();
+      });
+    }
+
+    // =========================================================================
+    // 9. INIT
+    // =========================================================================
+    loadState();
+    populateRefOrgFilter();
+    bindEvents();
+    refreshAll();
+  </script>
+</body>
+</html>
