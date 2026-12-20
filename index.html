@@ -314,7 +314,7 @@
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="kpiEnteredCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
-            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 109</span>
+            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 114</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div id="kpiEnteredBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
@@ -866,7 +866,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Complete Global ICU Quality Indicator Reference</h3>
-            <p class="text-xs text-slate-500">All 13 organizations + Other Indicators (109 indicators) with domain, measurement formula, and benchmark target.</p>
+            <p class="text-xs text-slate-500">All 13 organizations + Other Indicators (114 indicators) with domain, measurement formula, and benchmark target.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <select id="refOrgFilter" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none cursor-pointer"></select>
@@ -985,7 +985,7 @@
         </li>
         <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="font-bold text-slate-900 mb-0.5">2. Enter whatever indicators you have</div>
-          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 109 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
+          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 114 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
         </li>
         <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="font-bold text-slate-900 mb-0.5">3. Review graphs &amp; compare hospitals</div>
@@ -1301,11 +1301,11 @@
 
   <script>
     // =========================================================================
-    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs + Other Indicators, 109 Indicators)
+    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs + Other Indicators, 114 Indicators)
     // =========================================================================
     const ORGANIZATIONS = [
       { id: 'ANZICS', name: 'ANZICS CORE', fullName: 'ANZICS CORE — Australia & New Zealand', region: 'AU / NZ', flag: '🇦🇺', color: '#059669', desc: 'Continuous automated binational clinical registry across public and private ICUs.' },
-      { id: 'ISCCM', name: 'ISCCM & NABH', fullName: 'ISCCM & NABH — India (6th Ed., 2024)', region: 'India', flag: '🇮🇳', color: '#0d9488', desc: 'Clinical outcomes, HAIs, medication/patient safety, and hospital accreditation audits.' },
+      { id: 'ISCCM', name: 'ISCCM & NABH', fullName: 'ISCCM & NABH — India (6th Ed., 2024)', region: 'India', flag: '🇮🇳', color: '#0d9488', desc: 'ISCCM = professional society guidelines & proposed benchmarks. NABH = accreditation monitoring requirements (not universal numeric cut-offs for every KPI).' },
       { id: 'DIVI', name: 'DIVI', fullName: 'DIVI — Germany (4th Edition)', region: 'Germany', flag: '🇩🇪', color: '#0284c7', desc: '10 headline indicators encompassing bedside Structure, Process, and Outcome metrics.' },
       { id: 'CDC', name: 'CDC / NHSN & TJC', fullName: 'CDC / NHSN & The Joint Commission — USA', region: 'United States', flag: '🇺🇸', color: '#2563eb', desc: 'Federal surveillance, risk-adjusted Standardized Infection Ratios (SIR), and sepsis bundles.' },
       { id: 'ESICM', name: 'ESICM', fullName: 'ESICM — Europe (9 Consensus Core)', region: 'Europe', flag: '🇪🇺', color: '#4f46e5', desc: 'Pan-European minimum standard defined by the ESICM Task Force on Quality & Safety.' },
@@ -1383,7 +1383,7 @@
       { id: 'cdc_8', org: 'CDC', name: 'APACHE / VPS LOS Ratio', domain: 'Operational', formula: 'Observed ICU length of stay ÷ Risk-adjusted predicted LOS', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.95' },
 
       // 4. ANZICS CORE (5)
-      { id: 'anz_1', org: 'ANZICS', name: 'SMR (ANZROD)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ANZROD risk model', targetText: '< 1.0 (typical range: 0.7–1.0)', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.86' },
+      { id: 'anz_1', org: 'ANZICS', name: 'SMR (ANZROD)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ANZROD risk adjustment (classification-specific comparisons & outlier CI analysis)', targetText: 'Expected ~1.0; peer-group & CI comparison, not absolute pass/fail [Cat B · ANZICS CORE]', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.86' },
       { id: 'anz_2', org: 'ANZICS', name: 'Unplanned Readmission (48 hrs / Same Episode)', domain: 'Outcome', formula: '(Unplanned returns to ICU ÷ Total discharges) × 100 [ANZICS tracks same hospital episode, not 48 hrs]', targetText: 'National avg 4.2% (same hospital episode, not 48h; not a target) [ANZICS 2025/26 snapshot]', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
       { id: 'anz_3', org: 'ANZICS', name: 'After-Hours Discharge (18:00–06:00)', domain: 'Operational', formula: '(Discharges occurring between 18:00–06:00 ÷ Total discharges) × 100', targetText: 'No official ANZICS cut-off (2023/24 national avg: 18.3%) [Local/ref]', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 12.0' },
       { id: 'anz_4', org: 'ANZICS', name: 'Delayed Discharge / Exit Block (>6h)', domain: 'Operational', formula: '% of patients waiting > 6 hours after being declared ready for ward transfer', targetText: 'No official ANZICS target (ACHS tracks 6–12 hr / >12 hr delays)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 16.5' },
@@ -1420,10 +1420,10 @@
       { id: 'esicm_9', org: 'ESICM', name: '9. Unplanned Extubation Rate', domain: 'Safety', formula: 'Accidental/self-extubations per 100 ventilator-days', targetText: 'No ESICM numeric target (local aspiration < 1.5 / 100v) [ESICM 2012 / Local]', type: 'nobench', unit: '/100v', step: 0.1, placeholder: 'e.g., 0.9' },
 
       // 6. ICNARC & GPICS (5)
-      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model', targetText: 'Compared vs predicted 95% / 99.8% range (no fixed < 1.0 cut-off) [ICNARC]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.88' },
+      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model (funnel plots & participating-ICU comparative reports)', targetText: 'Funnel plots vs participating ICUs (95% / 99.8% limits, not a fixed cut-off) [Cat B · ICNARC]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.88' },
       { id: 'icn_2', org: 'ICNARC', name: 'Delayed Discharge (> 4 hrs)', domain: 'Operational', formula: '% of patients waiting > 4 hours for a ward bed once cleared for discharge (ICNARC tracks bed-days after 4h delay)', targetText: 'No fixed < 10% target; NHS standard is within 4 hrs [Local/ref]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 18.0' },
       { id: 'icn_3', org: 'ICNARC', name: 'Out-of-Hours Discharge (22:00–06:59)', domain: 'Operational', formula: '(Discharges 22:00–06:59 ready by 18:00 ÷ Total live discharges) × 100', targetText: 'No fixed 5% target (GPICS/ICNARC tracks vs national rate) [Ref]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
-      { id: 'icn_4', org: 'ICNARC', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions within 48 hrs ÷ Live discharges) × 100', targetText: 'Compared vs national rate (no fixed 4.0% cut-off) [ICNARC]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'icn_4', org: 'ICNARC', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions within 48 hrs ÷ Live discharges) × 100', targetText: 'ICNARC comparative funnel/peer rate; GPICS V3 cites ~1.1% ref (not a mandatory target) [Cat C · ICNARC / GPICS V3]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
       { id: 'icn_5', org: 'ICNARC', name: 'Unit-Acquired Bacteremia', domain: 'Infection (HAI)', formula: 'ICU-acquired bloodstream infections per 1,000 patient-days', targetText: 'Historical UK ref: fell 7.3 → 1.6 / 1,000 bed-days (2007–2016 avg, not a target) [Ref]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 1.4' },
 
       // 7. SCCM ABCDEF Bundle (6)
@@ -1458,8 +1458,13 @@
       { id: 'cihi_2', org: 'CIHI', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '48-hr readmission rate (pair with SMR < 1.0)', targetText: '< 4–5%; SMR < 1.0', type: 'lower', unit: '%', target: 4.5, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
 
       // 12. JIPAD / JSICM — Japan (2)
-      { id: 'jipad_1', org: 'JIPAD', name: 'JIPAD / APACHE III SMR', domain: 'Outcome', formula: 'Risk-adjusted mortality across national cohorts', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.84' },
+      { id: 'jipad_1', org: 'JIPAD', name: 'Standardized Mortality (JIPAD / APACHE III SMR)', domain: 'Outcome', formula: 'Risk-adjusted mortality across national cohorts (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'Expected ~1.0; national benchmarking, no universal cut-off [Cat B · JIPAD 2025]', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.84' },
       { id: 'jipad_2', org: 'JIPAD', name: 'Early Rehab & Nutrition (< 48 hrs)', domain: 'Process', formula: 'Documented initiation post-admission within 48 hours', targetText: 'Within 48 hours (100% eligible)', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: 'e.g., 86' },
+      { id: 'jipad_3', org: 'JIPAD', name: 'ICU Readmission (72 hrs)', domain: 'Outcome', formula: '(Unplanned ICU readmissions within 72 hrs ÷ Live discharges) × 100 (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'No universal cut-off; national benchmarking [Cat B · JIPAD 2025]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 3.1' },
+      { id: 'jipad_4', org: 'JIPAD', name: 'ICU Length of Stay (LOS)', domain: 'Operational', formula: 'ICU length of stay (days) across national registry cohorts (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'Peer-group benchmarking, no universal cut-off [Cat B · JIPAD 2025]', type: 'nobench', unit: 'days', step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'jipad_5', org: 'JIPAD', name: 'Reintubation Rate', domain: 'Outcome', formula: '(Unplanned reintubations ÷ Planned extubations) × 100 (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'No universal cut-off; national benchmarking [Cat B · JIPAD 2025]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 6.0' },
+      { id: 'jipad_6', org: 'JIPAD', name: 'Unplanned Extubation', domain: 'Safety', formula: 'Accidental/self-extubations per 100 ventilator-days (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'No universal cut-off; national benchmarking [Cat B · JIPAD 2025]', type: 'nobench', unit: '/100v', step: 0.1, placeholder: 'e.g., 0.8' },
+      { id: 'jipad_7', org: 'JIPAD', name: 'VAP Prevention Bundle Compliance', domain: 'Process', formula: '% compliance with VAP prevention bundle elements (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'No universal cut-off; national benchmarking [Cat B · JIPAD 2025]', type: 'nobench', unit: '%', max: 100, step: 1, placeholder: 'e.g., 92' },
 
       // 13. AMIB / EPIMED — Brazil (2)
       { id: 'amib_1', org: 'AMIB', name: 'SMR (SAPS 3)', domain: 'Outcome', formula: 'Risk-adjusted via SAPS 3 (UTIs Brasileiras registry)', targetText: 'SMR < 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.89' },
@@ -2525,7 +2530,7 @@
 
     function populateRefOrgFilter() {
       const sel = document.getElementById('refOrgFilter');
-      sel.innerHTML = `<option value="ALL">All 14 Frameworks (109 Indicators)</option>` +
+      sel.innerHTML = `<option value="ALL">All 14 Frameworks (114 Indicators)</option>` +
         ORGANIZATIONS.map(o => `<option value="${o.id}">${o.flag} ${escapeHtml(o.fullName)}</option>`).join('');
     }
 
@@ -3186,7 +3191,7 @@
         unit: 'ratio',
         primaryIds: ['anz_1', 'isccm_1', 'cdc_7', 'esicm_6', 'icn_1', 'nice_1', 'jipad_1', 'amib_1'],
         standards: [
-          { org: 'ANZICS CORE', target: '< 1.0 (ANZROD)', indId: 'anz_1', chartOk: true },
+          { org: 'ANZICS CORE', target: 'Peer group ~1.0 (ANZROD, CI)', indId: 'anz_1', chartOk: true },
           { org: 'ISCCM & NABH', target: '< 1.0 (95% CI excludes 1)', indId: 'isccm_1', chartOk: true },
           { org: 'CDC / NHSN & TJC', target: '< 1.0 (APACHE / VPS)', indId: 'cdc_7', chartOk: true },
           { org: 'ESICM', target: 'No ESICM cut-off (peer ref)', indId: 'esicm_6', chartOk: false },
@@ -3263,10 +3268,11 @@
         primaryIds: ['anz_2', 'isccm_3', 'esicm_7', 'icn_4', 'cihi_2'],
         standards: [
           { org: 'ANZICS CORE', target: 'Avg 4.2% (same episode, not target)', indId: 'anz_2', chartOk: false },
-          { org: 'ICNARC & GPICS', target: 'Vs national rate (not 4.0%)', indId: 'icn_4', chartOk: false },
+          { org: 'ICNARC & GPICS', target: 'Peer rate; GPICS V3 ~1.1% ref', indId: 'icn_4', chartOk: false },
           { org: 'ISCCM & NABH', target: '< 5% (literature 4–6%, 24-h window)', indId: 'isccm_3', chartOk: true },
           { org: 'ESICM', target: 'Local asp < 4–5% (no ESICM target)', indId: 'esicm_7', chartOk: false },
-          { org: 'CIHI / CCIS', target: '< 4.5%', indId: 'cihi_2', chartOk: true }
+          { org: 'CIHI / CCIS', target: '< 4.5%', indId: 'cihi_2', chartOk: true },
+          { org: 'JIPAD (2025)', target: '72-hr window; national ref', indId: 'jipad_3', chartOk: false }
         ],
         relatedNote: ''
       },
@@ -3278,7 +3284,8 @@
         primaryIds: ['esicm_9', 'isccm_4'],
         standards: [
           { org: 'ESICM', target: 'Local asp < 1.5 (no ESICM target)', indId: 'esicm_9', chartOk: false },
-          { org: 'ISCCM & NABH', target: '< 1.0 / 100 vent-days (literature)', indId: 'isccm_4', chartOk: true }
+          { org: 'ISCCM & NABH', target: '< 1.0 / 100 vent-days (literature)', indId: 'isccm_4', chartOk: true },
+          { org: 'JIPAD (2025)', target: 'National benchmark (no cut-off)', indId: 'jipad_6', chartOk: false }
         ],
         relatedNote: 'ISCCM 2009 gives no unplanned-extubation benchmark; < 1 / 100 vent-days is the widely cited literature benchmark (median 0.9, range 0.1–4.2).'
       },
@@ -3330,7 +3337,8 @@
         unit: '%',
         primaryIds: ['hod_5'],
         standards: [
-          { org: 'ISCCM & NABH', target: '≤ 12% (ISCCM 2009: 12.2%)', indId: 'hod_5', chartOk: true }
+          { org: 'ISCCM & NABH', target: '≤ 12% (ISCCM 2009: 12.2%)', indId: 'hod_5', chartOk: true },
+          { org: 'JIPAD (2025)', target: 'National benchmark (no cut-off)', indId: 'jipad_5', chartOk: false }
         ],
         relatedNote: 'Benchmark from Esteban 2002 via ISCCM 2009. A rate of 0% is not the goal (risk of prolonged ventilation). DIVI QI IV and SCCM ABCDEF Element B track daily SBT screening.'
       },
@@ -3376,6 +3384,7 @@
         noBenchmark: true,
         primaryIds: ['isccm_14'],
         standards: [],
+        exportRef: 'Ref only: 105.9 / 1,000 pt-days median (ISCCM 2009; not a target)',
         relatedNote: 'Reference only: ISCCM 2009 cites a published median of 105.9 per 1,000 patient-days in adult ICUs (range 1.2–947). Aim for zero high-alert drug errors; more reports can mean better reporting.'
       },
       {
@@ -3386,6 +3395,7 @@
         noBenchmark: true,
         primaryIds: ['hod_6'],
         standards: [],
+        exportRef: 'Ref only: 4.36 days in a general ICU (ISCCM 2009; not a target)',
         relatedNote: 'ISCCM 2009 reference: 4.36 days in a general ICU (use the median). No target for raw unadjusted ICU days (depends on case-mix); CDC/APACHE/VPS and NICE track risk-adjusted Observed ÷ Predicted LOS ratio < 1.0.'
       }
     ];
@@ -3426,6 +3436,7 @@
       const primaryInd = INDICATORS.find(i => i.id === m.primaryIds[0]);
       if (!primaryInd) return { entered: true, cls: 'badge-empty', text: 'Entered', barColor: '#0d9488' };
       const r = scoreIndicator(primaryInd, val);
+      if (r.status === 'nobench') return { entered: true, cls: 'badge-empty', text: 'Ref Only / No Cut-off', barColor: '#64748b' };
       if (r.status === 'met') return { entered: true, cls: 'badge-met', text: 'Meets Target', barColor: '#10b981' };
       if (r.status === 'near') return { entered: true, cls: 'badge-near', text: 'Near Target', barColor: '#f59e0b' };
       return { entered: true, cls: 'badge-alert', text: m.direction === 'lower' ? 'Above Target' : 'Below Target', barColor: '#ef4444' };
@@ -3698,7 +3709,7 @@
           ctx.fillRect(pad, y, W - pad * 2, rowH);
           ctx.strokeStyle = '#e2e8f0'; ctx.strokeRect(pad, y, W - pad * 2, rowH);
           ctx.fillStyle = '#64748b'; ctx.font = '600 11px Inter, Arial, sans-serif';
-          ctx.fillText('No Benchmark published by listed organizations', pad + 12, y + rowH / 2);
+          ctx.fillText(m.exportRef || 'No Benchmark published by listed organizations', pad + 12, y + rowH / 2);
           ctx.fillStyle = hasVal ? '#0f172a' : '#94a3b8';
           ctx.font = hasVal ? '700 11.5px Inter, Arial, sans-serif' : '500 11px Inter, Arial, sans-serif';
           ctx.fillText(hasVal ? `${val} ${m.unit}` : 'Not Entered', pad + 720, y + rowH / 2);
@@ -3719,9 +3730,10 @@
             ctx.fillStyle = hasVal ? '#0f172a' : '#94a3b8';
             ctx.font = hasVal ? '700 11.5px Inter, Arial, sans-serif' : '500 11px Inter, Arial, sans-serif';
             ctx.fillText(hasVal ? `${val} ${m.unit}` : 'Not Entered', pad + 720, y + rowH / 2);
-            ctx.fillStyle = hasVal ? scoreColor(r.score) : '#64748b';
+            const isNoBenchRow = r.status === 'nobench' || st.chartOk === false;
+            ctx.fillStyle = !hasVal || isNoBenchRow ? '#64748b' : scoreColor(r.score);
             ctx.font = '700 10.5px Inter, Arial, sans-serif';
-            ctx.fillText(hasVal ? `${r.status === 'met' ? 'Meets' : r.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered', pad + 885, y + rowH / 2);
+            ctx.fillText(hasVal ? (isNoBenchRow ? 'Ref Only' : (r.status === 'met' ? 'Meets' : r.status === 'near' ? 'Near' : 'Gap')) : 'Not Entered', pad + 885, y + rowH / 2);
             y += rowH;
           });
         }
