@@ -314,7 +314,7 @@
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="kpiEnteredCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
-            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 114</span>
+            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 130</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div id="kpiEnteredBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
@@ -866,7 +866,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Complete Global ICU Quality Indicator Reference</h3>
-            <p class="text-xs text-slate-500">All 13 organizations + Other Indicators (114 indicators) with domain, measurement formula, and benchmark target.</p>
+            <p class="text-xs text-slate-500">All 19 organizations + Other Indicators (130 indicators) with domain, measurement formula, and benchmark target.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <select id="refOrgFilter" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none cursor-pointer"></select>
@@ -985,7 +985,7 @@
         </li>
         <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="font-bold text-slate-900 mb-0.5">2. Enter whatever indicators you have</div>
-          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 114 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
+          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 130 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
         </li>
         <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="font-bold text-slate-900 mb-0.5">3. Review graphs &amp; compare hospitals</div>
@@ -1301,7 +1301,7 @@
 
   <script>
     // =========================================================================
-    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs + Other Indicators, 114 Indicators)
+    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs + Other Indicators, 130 Indicators)
     // =========================================================================
     const ORGANIZATIONS = [
       { id: 'ANZICS', name: 'ANZICS CORE', fullName: 'ANZICS CORE — Australia & New Zealand', region: 'AU / NZ', flag: '🇦🇺', color: '#059669', desc: 'Continuous automated binational clinical registry across public and private ICUs.' },
@@ -1317,6 +1317,12 @@
       { id: 'CIHI', name: 'CIHI / CCIS', fullName: 'CIHI / CCIS — Canada', region: 'Canada', flag: '🇨🇦', color: '#be123c', desc: 'Canadian Critical Care Information System transfer, readmission, and SMR metrics.' },
       { id: 'JIPAD', name: 'JIPAD / JSICM', fullName: 'JIPAD / JSICM — Japan', region: 'Japan', flag: '🇯🇵', color: '#0f766e', desc: 'Japanese Intensive care PAtient Database severity-adjusted outcomes & early rehab.' },
       { id: 'AMIB', name: 'AMIB / EPIMED', fullName: 'AMIB / EPIMED — Brazil', region: 'Brazil', flag: '🇧🇷', color: '#16a34a', desc: 'UTIs Brasileiras registry risk-adjusted via SAPS 3 and device-associated HAI metrics.' },
+      { id: 'SICSAG', name: 'SICSAG', fullName: 'SICSAG / Public Health Scotland', region: 'Scotland (UK)', flag: '🏴', color: '#1d4ed8', desc: 'Scottish national ICU/HDU audit (2025 report, pub. Sep 2026) tracking SMR, readmissions, and delayed discharges.' },
+      { id: 'NIR', name: 'NIR (Norway)', fullName: 'Norwegian Intensive Care Register (NIR)', region: 'Norway', flag: '🇳🇴', color: '#0369a1', desc: 'National ICU registry (2025 report) with formal standards for 72-hr readmission (<4%) and ventilation duration (<2.5d).' },
+      { id: 'DID', name: 'DID (Denmark)', fullName: 'Danish Intensive Care Database (DID)', region: 'Denmark', flag: '🇩🇰', color: '#b91c1c', desc: 'National ICU database (2023/2024 reports) with formal standards for 48-hr readmission, night discharge (22:00–08:00), and capacity transfers.' },
+      { id: 'SIR', name: 'SIR (Sweden)', fullName: 'Swedish Intensive Care Registry (SIR)', region: 'Sweden', flag: '🇸🇪', color: '#0284c7', desc: 'Swedish national ICU registry (2025 report / 2026 indicator set) tracking SMR, 72-hr readmission, and resource-shortage transfers.' },
+      { id: 'ELSO', name: 'ELSO (ECMO)', fullName: 'ELSO International ECMO Registry', region: 'International', flag: '🌍', color: '#4f46e5', desc: 'Live international ECMO registry outcomes (only applicable to ECMO-capable ICUs; filter by mode, region & subtype).' },
+      { id: 'GIVITI', name: 'GiVITI / PROSAFE', fullName: 'GiVITI / PROSAFE — Italy', region: 'Italy', flag: '🇮🇹', color: '#047857', desc: 'Italian national ICU registry (2024 report) providing peer-group logistic-regression performance benchmarking.' },
       { id: 'OTHER', name: 'Other Indicators', fullName: 'Other Indicators — Bedside & HOD Safety Metrics', region: 'Internal / Cross-Framework', flag: '🧩', color: '#0f766e', desc: 'Additional bedside safety indicators requested by HOD: line-related complications, airway accidents, pressure sores, unexpected deterioration, and reintubation.' }
     ];
 
@@ -1329,9 +1335,9 @@
       // 0. Other Indicators — HOD Bedside Safety Metrics (5)
       { id: 'hod_1', org: 'OTHER', name: '1. Line-Related Complications (Mechanical)', domain: 'Safety', formula: '(Mechanical/non-infectious line events: dislodgement, thrombosis, kinking, hematoma, extravasation ÷ Central/arterial line-days) × 1,000', targetText: 'No Benchmark', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 1.2' },
       { id: 'hod_2', org: 'OTHER', name: '2. Airway Accidents (excl. Unplanned Extubation)', domain: 'Safety', formula: '(Tube blockage, cuff leak/rupture, ETT/trach malposition, failed/delayed airway event ÷ Ventilator-days) × 100', targetText: 'No Benchmark', type: 'nobench', unit: '/100v', target: null, step: 0.1, placeholder: 'e.g., 0.5' },
-      { id: 'hod_3', org: 'OTHER', name: '3. Pressure Sores (Stage ≥ 2)', domain: 'Safety', formula: '(New ICU-acquired Stage ≥ 2 pressure injuries ÷ At-risk ICU patients) × 100', targetText: '≤ 3% [ISCCM 2009 range 3–11%]. Aim for zero Stage ≥ 3', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 1.5' },
+      { id: 'hod_3', org: 'OTHER', name: '3. Pressure Sores (Stage ≥ 2)', domain: 'Safety', formula: '(New ICU-acquired Stage ≥ 2 pressure injuries ÷ At-risk ICU patients) × 100 (match staging & denominator)', targetText: 'Historical ref: 3–11% (ISCCM 2009; not a ≤3% target) [Cat C]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 1.5' },
       { id: 'hod_4', org: 'OTHER', name: '4. Unexpected Deterioration', domain: 'Safety', formula: '(Unplanned arrest or acute unexpected clinical escalation ÷ Total patient-days) × 1,000', targetText: 'No Benchmark', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 0.8' },
-      { id: 'hod_5', org: 'OTHER', name: '5. Reintubation Rate (48 hrs)', domain: 'Outcome', formula: '(Unplanned reintubations within 48 hrs of planned extubation ÷ Total planned extubations) × 100', targetText: '≤ 12% [ISCCM 2009: 12.2% / 12%]. 0% is not the goal (risk of prolonged ventilation)', type: 'lower', unit: '%', target: 12.0, max: 100, step: 0.1, placeholder: 'e.g., 6.5' },
+      { id: 'hod_5', org: 'OTHER', name: '5. Reintubation Rate (48 hrs)', domain: 'Outcome', formula: '(Unplanned reintubations within 48 hrs of planned extubation ÷ Total planned extubations) × 100', targetText: 'Historical ref: ~12–12.2% (ISCCM 2009; verify original def., not universal target) [Cat C]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 6.5' },
       { id: 'hod_6', org: 'OTHER', name: '6. Average Length of Stay (ALOS)', domain: 'Operational', formula: 'Total ICU patient-days ÷ Total ICU discharges/admissions in the period (days)', targetText: 'Reference only: 4.36 days in a general ICU [ISCCM 2009]. Use median LOS and LOS ratio < 1.0', type: 'nobench', unit: 'days', target: null, step: 0.1, placeholder: 'e.g., 4.2' },
       { id: 'hod_7', org: 'OTHER', name: '7. Total Number of Deaths', domain: 'Mortality', formula: 'Total absolute number of ICU deaths during the audit month (count)', targetText: 'No Benchmark (raw count; see SMR < 1.0)', type: 'nobench', unit: 'deaths', target: null, step: 1, placeholder: 'e.g., 8' },
       { id: 'hod_8', org: 'OTHER', name: '8. SMR in Active Therapy', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths excluding comfort-care/palliative, WLST, or DAMA cases', targetText: 'No Benchmark (local active-therapy audit; compare alongside overall SMR < 1.0)', type: 'nobench', unit: 'ratio', target: null, step: 0.01, placeholder: 'e.g., 0.82' },
@@ -1359,12 +1365,12 @@
       { id: 'isccm_8', org: 'ISCCM', name: 'Hand Hygiene Compliance', domain: 'Infection (HAI)', formula: '(Compliant hand hygiene moments ÷ Total observed moments) × 100', targetText: '> 80% [Local target; not an ISCCM 2009 figure]', type: 'higher', unit: '%', target: 80, max: 100, step: 0.5, placeholder: 'e.g., 86' },
       { id: 'isccm_9', org: 'ISCCM', name: 'Antibiotic Policy Compliance', domain: 'Process', formula: '% of empiric prescriptions compliant with hospital antibiogram/policy', targetText: '> 90% [ISCCM 2009 protocol-compliance benchmark]', type: 'higher', unit: '%', target: 90, max: 100, step: 0.5, placeholder: 'e.g., 92' },
       { id: 'isccm_10', org: 'ISCCM', name: 'Blood Culture Contamination', domain: 'Process', formula: '(Contaminated blood cultures ÷ Total blood cultures drawn) × 100', targetText: '< 3% [Common literature benchmark, verify; not in ISCCM 2009]', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 2.1' },
-      { id: 'isccm_11', org: 'ISCCM', name: 'Pressure Ulcer (Decubitus) Rate', domain: 'Outcome', formula: '(New Stage ≥ 2 ulcers ÷ At-risk ICU patients) × 100', targetText: '≤ 3% [ISCCM 2009 range 3–11%; AHRQ 22.7 / 1,000 cases]. Aim for zero Stage ≥ 3', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'isccm_11', org: 'ISCCM', name: 'Pressure Ulcer (Decubitus) Rate', domain: 'Outcome', formula: '(New Stage ≥ 2 ulcers ÷ At-risk ICU patients) × 100 (match staging & incidence/prevalence)', targetText: 'Historical ref: 3–11% (ISCCM 2009; not a ≤3% target) [Cat C]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 1.8' },
       { id: 'isccm_12', org: 'ISCCM', name: 'Iatrogenic Pneumothorax', domain: 'Safety', formula: '(Iatrogenic pneumothoraces ÷ Total ICU admissions) × 1,000', targetText: '< 0.83 / 1,000 cases [ISCCM 2009 / AHRQ national average]', type: 'lower', unit: '/1k', target: 0.83, step: 0.01, placeholder: 'e.g., 0.5' },
       { id: 'isccm_13', org: 'ISCCM', name: 'De Novo Acute Renal Failure (RRT)', domain: 'Outcome', formula: '(New ARF requiring RRT ÷ Total ICU admissions) × 100', targetText: '< 5.7% severe ARF [ISCCM 2009 / Uchino 2005]; all ARF about 10%', type: 'lower', unit: '%', target: 5.7, max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
       { id: 'isccm_14', org: 'ISCCM', name: 'Medication Error Rate', domain: 'Safety', formula: '(Medication errors ÷ Patient-days) × 1,000', targetText: 'Reference only: published median 105.9 / 1,000 patient-days, range 1.2–947 [ISCCM 2009]. High-alert drug errors: aim 0. More reports can mean better reporting', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 40' },
-      { id: 'isccm_15', org: 'ISCCM', name: 'Patient Fall Rate', domain: 'Safety', formula: '(Total patient falls ÷ Total patient-days) × 1,000', targetText: '< 2.3 / 1,000 patient-days [ISCCM 2009: Norton ICU 2.10 + 0.22 with injury]; UK all-ward average 8.46', type: 'lower', unit: '/1k', target: 2.3, step: 0.1, placeholder: 'e.g., 1.1' },
-      { id: 'isccm_16', org: 'ISCCM', name: 'Needle-Stick Injury Rate', domain: 'Safety', formula: '(Needle-stick injuries ÷ Venipunctures) × 10,000', targetText: '< 0.94 / 10,000 venipunctures [ISCCM 2009: US national rate]. Goal 0', type: 'lower', unit: '/10k', target: 0.94, step: 0.01, placeholder: 'e.g., 0.5' },
+      { id: 'isccm_15', org: 'ISCCM', name: 'Patient Fall Rate', domain: 'Safety', formula: '(Total patient falls ÷ Total patient-days) × 1,000 (do not mix patient-days & bed-days)', targetText: 'Historical ref: 8.46/1k bed-days UK avg; Norton ICU 2.10 (ISCCM 2009; not a target) [Cat C]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 1.1' },
+      { id: 'isccm_16', org: 'ISCCM', name: 'Needle-Stick Injury Rate', domain: 'Safety', formula: '(Needle-stick injuries ÷ Venipunctures) × 10,000', targetText: 'Local occupational safety target (US ref 0.94/10k venipunctures; verify source) [Cat D/C]', type: 'nobench', unit: '/10k', step: 0.01, placeholder: 'e.g., 0.5' },
       { id: 'isccm_17', org: 'ISCCM', name: 'DAMA Rate', domain: 'Operational', formula: '(Discharges against medical advice ÷ Total discharges) × 100', targetText: '< 5% [Local target; not in ISCCM 2009]', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 3.8' },
       { id: 'isccm_18', org: 'ISCCM', name: 'ICU Bed Occupancy Rate', domain: 'Operational', formula: '(Occupied bed-days ÷ Available bed-days) × 100', targetText: '70–85% [Local range; ISCCM 2009 lists occupancy but gives no value]. > 90% = overcrowding', type: 'range', unit: '%', min: 70, maxTarget: 85, max: 100, step: 1, placeholder: 'e.g., 82' },
       { id: 'isccm_19', org: 'ISCCM', name: 'Nurse-to-Patient Ratio', domain: 'Structure', formula: 'Active bedside nurses per shift relative to occupied ICU beds', targetText: '1:1 per critically ill patient [ISCCM 2009 gold standard]; NABH 6th Ed. ratio: verify', type: 'binary', unit: 'std', target: 100 },
@@ -1373,13 +1379,13 @@
       { id: 'isccm_22', org: 'ISCCM', name: 'Patient / Family Satisfaction', domain: 'Experience', formula: 'Standardized post-discharge/family survey score', targetText: '> 80% [Local target]. ISCCM 2009 quotes US 2008 item averages, e.g. physician communication 80%, nurses 74%', type: 'higher', unit: '%', target: 80, max: 100, step: 1, placeholder: 'e.g., 88' },
 
       // 3. CDC / NHSN & TJC (8)
-      { id: 'cdc_1', org: 'CDC', name: 'CLABSI SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed CLABSIs ÷ Predicted CLABSIs (CDC/NHSN baseline)', targetText: 'SIR < 1.0 (high performers: ≤ 0.5–0.7)', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.72' },
+      { id: 'cdc_1', org: 'CDC', name: 'CLABSI SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed ÷ Predicted CLABSIs (do not mix 2015 vs 2022 NHSN baselines)', targetText: 'SIR < 1.0 (2024 US acute-care: 0.66 vs 2015 baseline; 2022 baseline started 2026) [Cat B · CDC/NHSN]', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.72' },
       { id: 'cdc_2', org: 'CDC', name: 'CAUTI SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed CAUTIs ÷ Predicted CAUTIs', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.80' },
       { id: 'cdc_3', org: 'CDC', name: 'VAE / PedVAE SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed ventilator-associated events ÷ Predicted events', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.90' },
       { id: 'cdc_4', org: 'CDC', name: 'CDI LabID Events SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed hospital-onset C. difficile ÷ Predicted', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.65' },
       { id: 'cdc_5', org: 'CDC', name: 'MRSA LabID Events SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed hospital-onset MRSA bacteremia ÷ Predicted', targetText: 'SIR < 1.0', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
       { id: 'cdc_6', org: 'CDC', name: 'SEP-1 Bundle Compliance', domain: 'Process', formula: 'All-or-none compliance: 3-hr (lactate, cultures, abx, 30 mL/kg fluid) & 6-hr (repeat lactate, vasopressors)', targetText: '100% compliance', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 78' },
-      { id: 'cdc_7', org: 'CDC', name: 'APACHE / VPS SMR', domain: 'Outcome', formula: 'Observed hospital/ICU mortality ÷ Risk-adjusted predicted mortality', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.88' },
+      { id: 'cdc_7', org: 'CDC', name: 'Risk-Adjusted SMR (APACHE / VPS — Non-NHSN)', domain: 'Outcome', formula: 'Observed ÷ Predicted mortality (NHSN SIR is observed ÷ predicted infections, not SMR)', targetText: 'NHSN SIR ≠ SMR; no universal TJC/NHSN SMR cut-off [Cat D]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.88' },
       { id: 'cdc_8', org: 'CDC', name: 'APACHE / VPS LOS Ratio', domain: 'Operational', formula: 'Observed ICU length of stay ÷ Risk-adjusted predicted LOS', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.95' },
 
       // 4. ANZICS CORE (5)
@@ -1420,9 +1426,9 @@
       { id: 'esicm_9', org: 'ESICM', name: '9. Unplanned Extubation Rate', domain: 'Safety', formula: 'Accidental/self-extubations per 100 ventilator-days', targetText: 'No ESICM numeric target (local aspiration < 1.5 / 100v) [ESICM 2012 / Local]', type: 'nobench', unit: '/100v', step: 0.1, placeholder: 'e.g., 0.9' },
 
       // 6. ICNARC & GPICS (5)
-      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model (funnel plots & participating-ICU comparative reports)', targetText: 'Funnel plots vs participating ICUs (95% / 99.8% limits, not a fixed cut-off) [Cat B · ICNARC]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.88' },
+      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model (funnel plots & participating-ICU comparative reports)', targetText: 'Funnel plots vs peers (2024–25 CMP: acute-hosp mort obs 15.5% vs exp 15.2%, mean LOS 5.9d) [Cat B · ICNARC]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.88' },
       { id: 'icn_2', org: 'ICNARC', name: 'Delayed Discharge (> 4 hrs)', domain: 'Operational', formula: '% of patients waiting > 4 hours for a ward bed once cleared for discharge (ICNARC tracks bed-days after 4h delay)', targetText: 'No fixed < 10% target; NHS standard is within 4 hrs [Local/ref]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 18.0' },
-      { id: 'icn_3', org: 'ICNARC', name: 'Out-of-Hours Discharge (22:00–06:59)', domain: 'Operational', formula: '(Discharges 22:00–06:59 ready by 18:00 ÷ Total live discharges) × 100', targetText: 'No fixed 5% target (GPICS/ICNARC tracks vs national rate) [Ref]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'icn_3', org: 'ICNARC', name: 'Out-of-Hours Discharge (22:00–06:59)', domain: 'Operational', formula: '(Discharges 22:00–06:59 ready by 18:00 ÷ Total live discharges) × 100', targetText: 'No fixed target (ICNARC 2024–25 obs: 1.6% not delayed) [Cat C · ICNARC]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
       { id: 'icn_4', org: 'ICNARC', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions within 48 hrs ÷ Live discharges) × 100', targetText: 'ICNARC comparative funnel/peer rate; GPICS V3 cites ~1.1% ref (not a mandatory target) [Cat C · ICNARC / GPICS V3]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
       { id: 'icn_5', org: 'ICNARC', name: 'Unit-Acquired Bacteremia', domain: 'Infection (HAI)', formula: 'ICU-acquired bloodstream infections per 1,000 patient-days', targetText: 'Historical UK ref: fell 7.3 → 1.6 / 1,000 bed-days (2007–2016 avg, not a target) [Ref]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 1.4' },
 
@@ -1449,7 +1455,7 @@
       { id: 'sem_3', org: 'SEMICYUC', name: 'Device-Associated HAIs (Local Composite)', domain: 'Infection (HAI)', formula: 'CLABSI / VAP / CAUTI per 1,000 device-days (local composite; SEMICYUC tracks VAP separately)', targetText: 'Local composite (bench < 3.0 is local aspiration) [Local]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 2.4' },
 
       // 10. NICE — Netherlands (3)
-      { id: 'nice_1', org: 'NICE', name: 'APACHE IV SMR & LOS', domain: 'Outcome', formula: 'Publicly reported annual funnel plots (enter SMR)', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'nice_1', org: 'NICE', name: 'APACHE IV SMR & LOS', domain: 'Outcome', formula: 'Publicly reported annual funnel plots (2022–25 Dutch cohort, 81 ICUs: med LOS 1.1d, APACHE-IV mort 8.7% ICU / 12.0% hosp)', targetText: '< 1.0 (2022–25 cohort ref only, not national target) [Cat B/C · NICE NL]', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
       { id: 'nice_2', org: 'NICE', name: 'Pain & Delirium Screening', domain: 'Process', formula: 'Shift-level compliance with validated tools', targetText: '> 80–90%', type: 'higher', unit: '%', target: 85, max: 100, step: 1, placeholder: 'e.g., 88' },
       { id: 'nice_3', org: 'NICE', name: 'Severe Hypoglycemia (< 40 mg/dL)', domain: 'Safety', formula: '% of blood glucose measurements < 40 mg/dL', targetText: '< 1%', type: 'lower', unit: '%', target: 1.0, max: 100, step: 0.1, placeholder: 'e.g., 0.4' },
 
@@ -1467,8 +1473,36 @@
       { id: 'jipad_7', org: 'JIPAD', name: 'VAP Prevention Bundle Compliance', domain: 'Process', formula: '% compliance with VAP prevention bundle elements (JIPAD 2025 re-evaluation, pub. 2026)', targetText: 'No universal cut-off; national benchmarking [Cat B · JIPAD 2025]', type: 'nobench', unit: '%', max: 100, step: 1, placeholder: 'e.g., 92' },
 
       // 13. AMIB / EPIMED — Brazil (2)
-      { id: 'amib_1', org: 'AMIB', name: 'SMR (SAPS 3)', domain: 'Outcome', formula: 'Risk-adjusted via SAPS 3 (UTIs Brasileiras registry)', targetText: 'SMR < 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.89' },
-      { id: 'amib_2', org: 'AMIB', name: 'Device-Associated HAI Reduction', domain: 'Infection (HAI)', formula: '% reduction from baseline (CLABSI/VAP/CAUTI per 1,000 device-days)', targetText: '≥ 50% reduction from baseline; zero aspirational', type: 'higher', unit: '%', target: 50, max: 100, step: 1, placeholder: 'e.g., 45' }
+      { id: 'amib_1', org: 'AMIB', name: 'SMR (SAPS 3)', domain: 'Outcome', formula: 'Risk-adjusted via SAPS 3 (UTIs Brasileiras registry)', targetText: 'Registry peer comparison ~1.0 (not a fixed universal cut-off) [Cat B · AMIB/Epimed]', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.89' },
+      { id: 'amib_2', org: 'AMIB', name: 'Device-Associated HAI Reduction', domain: 'Infection (HAI)', formula: '% reduction from baseline (CLABSI/VAP/CAUTI per 1,000 device-days)', targetText: '≥ 50% reduction from baseline; zero aspirational', type: 'higher', unit: '%', target: 50, max: 100, step: 1, placeholder: 'e.g., 45' },
+
+      // 14. SICSAG / Public Health Scotland (3) — 2025 audit report, pub. 8 Sep 2026
+      { id: 'sicsag_1', org: 'SICSAG', name: 'ICU / Combined ICU-HDU Mortality', domain: 'Outcome', formula: 'Observed ICU / combined ICU-HDU mortality (%) (SICSAG 2025 audit)', targetText: 'Observed ref: 11.6% (combined ICU/HDU, not a target) [Cat C · SICSAG 2025]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 10.5' },
+      { id: 'sicsag_2', org: 'SICSAG', name: 'Delayed Discharge (> 4 hrs) & Readmission', domain: 'Operational', formula: '% of ICU/combined patients delayed > 4 hrs (note: distinct from after-hours discharge)', targetText: '2025 obs: 61% delayed >4h; acute-hosp readmit 4.9% (ref only) [Cat C · SICSAG 2025]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 18.0' },
+      { id: 'sicsag_3', org: 'SICSAG', name: 'Risk-Adjusted SMR (SICSAG)', domain: 'Outcome', formula: 'Observed ÷ Expected deaths vs national peer average (2025 audit)', targetText: 'No unit significantly higher than national avg [Cat B · SICSAG 2025]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.92' },
+
+      // 15. Norwegian Intensive Care Register — NIR (4) — 2025 annual report
+      { id: 'nir_1', org: 'NIR', name: 'Unplanned Readmission Same ICU (72 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions to same ICU ≤ 72 hrs ÷ All ICU stays) × 100', targetText: '< 4% formal standard (2025 obs: 1.6%) [Cat A · NIR Norway]', type: 'lower', unit: '%', target: 4.0, max: 100, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'nir_2', org: 'NIR', name: 'Invasive Ventilation < 2.5 Days', domain: 'Process', formula: '% of invasively ventilated ICU stays with ventilator time < 2.5 days', targetText: '≥ 50% formal standard (2025 obs: 94.7%) [Cat A · NIR Norway]', type: 'higher', unit: '%', target: 50, max: 100, step: 0.1, placeholder: 'e.g., 78.0' },
+      { id: 'nir_3', org: 'NIR', name: 'Median ICU Length of Stay', domain: 'Operational', formula: 'Median ICU LOS (days) across admissions (NIR 2025)', targetText: '2025 national median ref: 2.04 days (not a target) [Cat C · NIR Norway]', type: 'nobench', unit: 'days', step: 0.01, placeholder: 'e.g., 2.5' },
+      { id: 'nir_4', org: 'NIR', name: 'ICU Discharge Survival Rate', domain: 'Outcome', formula: '% of ICU admissions discharged alive (NIR 2025)', targetText: '2025 national obs ref: 90.34% (not a target) [Cat C · NIR Norway]', type: 'nobench', unit: '%', max: 100, step: 0.01, placeholder: 'e.g., 89.5' },
+
+      // 16. Danish Intensive Care Database — DID (4) — 2023/2024 reports
+      { id: 'did_1', org: 'DID', name: 'Unplanned Readmission (48 hrs, stay > 24 h)', domain: 'Outcome', formula: '(Unplanned readmissions ≤ 48 hrs to ward, stay > 24 h ÷ Eligible discharges) × 100', targetText: '≤ 3% formal standard (2023 obs: 2.2%, 95% CI 2.0–2.5) [Cat A · DID Denmark]', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 2.2' },
+      { id: 'did_2', org: 'DID', name: 'Unplanned Readmission (48 hrs, stay ≤ 24 h)', domain: 'Outcome', formula: '(Unplanned readmissions ≤ 48 hrs to ward, stay ≤ 24 h ÷ Eligible discharges) × 100', targetText: '≤ 3% formal standard (separate from >24h cohort) [Cat A · DID Denmark]', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 1.9' },
+      { id: 'did_3', org: 'DID', name: 'Night Discharge (22:00–08:00, stay > 24 h)', domain: 'Operational', formula: '(Discharges 22:00–08:00 for ICU stay > 24 h ÷ Total eligible discharges) × 100', targetText: '≤ 5% formal standard (22:00–08:00 window) [Cat A · DID Denmark]', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 4.0' },
+      { id: 'did_4', org: 'DID', name: 'Transfer Due to Capacity Problems', domain: 'Operational', formula: '% of ICU patients transferred to another ICU due to capacity constraints', targetText: '≤ 4% formal standard [Cat A · DID Denmark]', type: 'lower', unit: '%', target: 4.0, max: 100, step: 0.1, placeholder: 'e.g., 1.0' },
+
+      // 17. Swedish Intensive Care Registry — SIR (3) — 2025 report / 2026 indicators
+      { id: 'sir_1', org: 'SIR', name: 'Risk-Adjusted Mortality (SMR)', domain: 'Outcome', formula: 'Observed ÷ Predicted mortality (SIR 2025 report / 2026 indicator set)', targetText: 'National registry comparison (no universal cut-off) [Cat B · SIR Sweden]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.90' },
+      { id: 'sir_2', org: 'SIR', name: 'Unplanned Readmission Same ICU (72 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions to same ICU ≤ 72 hrs ÷ Live discharges) × 100', targetText: 'National registry indicator (no universal cut-off) [Cat B · SIR Sweden]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 2.5' },
+      { id: 'sir_3', org: 'SIR', name: 'Transfer Due to Resource Shortage', domain: 'Operational', formula: '% transferred to another ICU due to resource shortage (SIR 2026)', targetText: 'National registry indicator (no universal cut-off) [Cat B · SIR Sweden]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 1.5' },
+
+      // 18. ELSO International ECMO Registry (1) — ECMO-capable ICUs only
+      { id: 'elso_1', org: 'ELSO', name: 'Adult ECMO Survival to Discharge/Transfer', domain: 'Outcome', formula: '% adult ECMO runs surviving to hospital discharge or transfer (specialty cohort only)', targetText: 'Live ref: 51% overall (pulm 60%, cardiac 49%, ECPR 31%; not a target) [Cat C · ELSO]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 52' },
+
+      // 19. GiVITI / PROSAFE — Italy (1) — 2024 national report
+      { id: 'giviti_1', org: 'GIVITI', name: 'Risk-Adjusted Mortality (GiVITI / PROSAFE)', domain: 'Outcome', formula: 'Logistic-regression peer-group comparison (≥ 4 ICUs per comparison group; 2024 report)', targetText: 'Peer-group model reporting; no single national SMR cut-off [Cat B · GiVITI 2024]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.94' }
     ];
 
     const STORAGE_KEY = 'sindhu_hospital_icu_qi_2026_2027_v1';
@@ -2530,7 +2564,7 @@
 
     function populateRefOrgFilter() {
       const sel = document.getElementById('refOrgFilter');
-      sel.innerHTML = `<option value="ALL">All 14 Frameworks (114 Indicators)</option>` +
+      sel.innerHTML = `<option value="ALL">All 20 Frameworks (130 Indicators)</option>` +
         ORGANIZATIONS.map(o => `<option value="${o.id}">${o.flag} ${escapeHtml(o.fullName)}</option>`).join('');
     }
 
@@ -3191,14 +3225,16 @@
         unit: 'ratio',
         primaryIds: ['anz_1', 'isccm_1', 'cdc_7', 'esicm_6', 'icn_1', 'nice_1', 'jipad_1', 'amib_1'],
         standards: [
-          { org: 'ANZICS CORE', target: 'Peer group ~1.0 (ANZROD, CI)', indId: 'anz_1', chartOk: true },
-          { org: 'ISCCM & NABH', target: '< 1.0 (95% CI excludes 1)', indId: 'isccm_1', chartOk: true },
-          { org: 'CDC / NHSN & TJC', target: '< 1.0 (APACHE / VPS)', indId: 'cdc_7', chartOk: true },
+          { org: 'ANZICS CORE', target: 'Peer group ~1.0 (ANZROD, CI) [B]', indId: 'anz_1', chartOk: true },
+          { org: 'ISCCM & NABH', target: '< 1.0 (95% CI excl. 1) [C/B]', indId: 'isccm_1', chartOk: true },
+          { org: 'CDC / NHSN & TJC', target: 'NHSN SIR ≠ SMR (no TJC cut-off) [D]', indId: 'cdc_7', chartOk: false },
           { org: 'ESICM', target: 'No ESICM cut-off (peer ref)', indId: 'esicm_6', chartOk: false },
-          { org: 'ICNARC & GPICS', target: '95%/99.8% predicted range', indId: 'icn_1', chartOk: false },
+          { org: 'ICNARC & GPICS', target: 'Risk-adjusted vs peer group [B]', indId: 'icn_1', chartOk: false },
           { org: 'NICE (NL)', target: '< 1.0 (APACHE IV)', indId: 'nice_1', chartOk: true },
           { org: 'JIPAD (Japan)', target: '< 1.0 (APACHE III)', indId: 'jipad_1', chartOk: true },
-          { org: 'AMIB / EPIMED', target: '< 1.0 (SAPS 3)', indId: 'amib_1', chartOk: true }
+          { org: 'AMIB / EPIMED', target: 'Peer ref ~1.0 (SAPS 3, not fixed) [B]', indId: 'amib_1', chartOk: false },
+          { org: 'SICSAG (Scotland)', target: 'No high outlier vs nat. avg [B]', indId: 'sicsag_3', chartOk: false },
+          { org: 'SIR (Sweden)', target: 'National registry [B]', indId: 'sir_1', chartOk: false }
         ],
         relatedNote: ''
       },
@@ -3232,7 +3268,7 @@
           { org: 'ANZICS CORE', target: '< 1.0 / 1k line-days', indId: 'anz_5', chartOk: true },
           { org: 'ESICM', target: 'Local asp < 2.0 (no ESICM target)', indId: 'esicm_8', chartOk: false },
           { org: 'ISCCM & NABH', target: '< 2.0 / 1k line-days', indId: 'isccm_5', chartOk: true },
-          { org: 'SEMICYUC', target: 'Local composite (not SEMICYUC)', indId: 'sem_3', chartOk: false }
+          { org: 'SEMICYUC', target: '2017 ref: <3/1k CVC-days (verify) [A/C]', indId: 'sem_3', chartOk: false }
         ],
         relatedNote: 'Different-unit standards: CDC/NHSN uses SIR < 1.0 · ICNARC tracks ICU-acquired bacteremia < 1.5–2.0 / 1,000 patient-days.'
       },
@@ -3244,7 +3280,7 @@
         primaryIds: ['isccm_6', 'sem_3'],
         standards: [
           { org: 'ISCCM & NABH', target: '< 3.3 / 1k cath-days', indId: 'isccm_6', chartOk: true },
-          { org: 'SEMICYUC', target: 'Local composite (not SEMICYUC)', indId: 'sem_3', chartOk: false }
+          { org: 'SEMICYUC', target: '2017 ref: <4/1k cath-days (verify) [A/C]', indId: 'sem_3', chartOk: false }
         ],
         relatedNote: 'Different-unit standard: CDC/NHSN uses CAUTI SIR < 1.0.'
       },
@@ -3256,7 +3292,7 @@
         primaryIds: ['isccm_7', 'sem_3'],
         standards: [
           { org: 'ISCCM & NABH', target: '< 3.3 / 1k vent-days', indId: 'isccm_7', chartOk: true },
-          { org: 'SEMICYUC', target: 'Local composite (not SEMICYUC)', indId: 'sem_3', chartOk: false }
+          { org: 'SEMICYUC', target: '2017 ref: <7/1k vent-days (verify) [A/C]', indId: 'sem_3', chartOk: false }
         ],
         relatedNote: 'Different-unit standard: CDC/NHSN uses VAE/PedVAE SIR < 1.0.'
       },
@@ -3272,7 +3308,10 @@
           { org: 'ISCCM & NABH', target: '< 5% (literature 4–6%, 24-h window)', indId: 'isccm_3', chartOk: true },
           { org: 'ESICM', target: 'Local asp < 4–5% (no ESICM target)', indId: 'esicm_7', chartOk: false },
           { org: 'CIHI / CCIS', target: '< 4.5%', indId: 'cihi_2', chartOk: true },
-          { org: 'JIPAD (2025)', target: '72-hr window; national ref', indId: 'jipad_3', chartOk: false }
+          { org: 'JIPAD (2025)', target: '72-hr window; national ref [B]', indId: 'jipad_3', chartOk: false },
+          { org: 'NIR (Norway)', target: '< 4% (72-hr; 2025 obs 1.6%) [A]', indId: 'nir_1', chartOk: true },
+          { org: 'DID (Denmark)', target: '≤ 3% (48-hr, >24h; obs 2.2%) [A]', indId: 'did_1', chartOk: true },
+          { org: 'SIR (Sweden)', target: '72-hr window; registry [B]', indId: 'sir_2', chartOk: false }
         ],
         relatedNote: ''
       },
@@ -3306,7 +3345,7 @@
         unit: '%',
         primaryIds: ['hod_3', 'isccm_11'],
         standards: [
-          { org: 'ISCCM & NABH', target: '≤ 3% (ISCCM 2009 range 3–11%)', indId: 'isccm_11', chartOk: true }
+          { org: 'ISCCM & NABH', target: 'Hist. ref 3–11% (not ≤3% target) [C]', indId: 'isccm_11', chartOk: false }
         ],
         relatedNote: 'ISCCM 2009 published range is 3–11% (AHRQ 22.7 per 1,000 cases). A NABH < 2% target is unverified. Aim for zero Stage 3–4.'
       },
@@ -3337,7 +3376,7 @@
         unit: '%',
         primaryIds: ['hod_5'],
         standards: [
-          { org: 'ISCCM & NABH', target: '≤ 12% (ISCCM 2009: 12.2%)', indId: 'hod_5', chartOk: true },
+          { org: 'ISCCM & NABH', target: 'Hist. ref ~12–12.2% (verify def.) [C]', indId: 'hod_5', chartOk: false },
           { org: 'JIPAD (2025)', target: 'National benchmark (no cut-off)', indId: 'jipad_5', chartOk: false }
         ],
         relatedNote: 'Benchmark from Esteban 2002 via ISCCM 2009. A rate of 0% is not the goal (risk of prolonged ventilation). DIVI QI IV and SCCM ABCDEF Element B track daily SBT screening.'
@@ -3350,7 +3389,8 @@
         primaryIds: ['anz_3', 'icn_3'],
         standards: [
           { org: 'ICNARC & GPICS', target: 'No fixed cut-off (22:00–06:59)', indId: 'icn_3', chartOk: false },
-          { org: 'ANZICS CORE', target: 'No cut-off (2023/24 avg 18.3%)', indId: 'anz_3', chartOk: false }
+          { org: 'ANZICS CORE', target: 'No cut-off (2023/24 avg 18.3%) [C]', indId: 'anz_3', chartOk: false },
+          { org: 'DID (Denmark)', target: '≤ 5% (22:00–08:00, >24h) [A]', indId: 'did_3', chartOk: true }
         ],
         relatedNote: ''
       },
@@ -3361,7 +3401,7 @@
         unit: '/1k pt-days',
         primaryIds: ['isccm_15'],
         standards: [
-          { org: 'ISCCM & NABH', target: '< 2.3 / 1k patient-days (Norton ICU)', indId: 'isccm_15', chartOk: true }
+          { org: 'ISCCM & NABH', target: 'Hist. ref 8.46/1k bed-days [C]', indId: 'isccm_15', chartOk: false }
         ],
         relatedNote: 'ISCCM 2009: Norton ICU 2.10 falls without injury + 0.22 with injury per 1,000 patient-days; UK all-ward average 8.46 (2000–01).'
       },
@@ -3372,7 +3412,7 @@
         unit: '/10k venipunctures',
         primaryIds: ['isccm_16'],
         standards: [
-          { org: 'ISCCM & NABH', target: '< 0.94 / 10,000 venipunctures', indId: 'isccm_16', chartOk: true }
+          { org: 'ISCCM & NABH', target: 'Local target (US ref 0.94/10k) [D/C]', indId: 'isccm_16', chartOk: false }
         ],
         relatedNote: 'ISCCM 2009 cites the US national rate of 0.94 per 10,000 venipunctures. Staff-safety indicator; the goal is zero.'
       },
@@ -3560,6 +3600,33 @@
       return MUST_INDICATORS.filter(m => m.key === filterKey);
     }
 
+    function getSmrCi(h, key) {
+      if (!h.smrCi || !h.smrCi[key]) return { lo: '', hi: '' };
+      return { lo: h.smrCi[key].lo ?? '', hi: h.smrCi[key].hi ?? '' };
+    }
+
+    function setSmrCi(h, key, field, val) {
+      if (!h.smrCi) h.smrCi = {};
+      if (!h.smrCi[key]) h.smrCi[key] = { lo: '', hi: '' };
+      h.smrCi[key][field] = val;
+    }
+
+    function getSmrCiVerdict(loRaw, hiRaw) {
+      if (loRaw === '' || hiRaw === '') return { text: 'Optional 95% CI', cls: 'bg-slate-100 text-slate-600' };
+      const lo = parseFloat(loRaw), hi = parseFloat(hiRaw);
+      if (Number.isNaN(lo) || Number.isNaN(hi)) return { text: 'Invalid CI', cls: 'bg-slate-100 text-slate-600' };
+      if (lo > hi) return { text: 'Lower > Upper', cls: 'badge-alert' };
+      if (hi < 1.0) return { text: 'Better than expected (CI < 1.0)', cls: 'badge-met' };
+      if (lo > 1.0) return { text: 'Worse than expected (CI > 1.0)', cls: 'badge-alert' };
+      return { text: 'As expected (CI includes 1.0)', cls: 'badge-near' };
+    }
+
+    function formatSmrCiText(h, key) {
+      const ci = getSmrCi(h, key);
+      if (ci.lo === '' || ci.hi === '') return '';
+      return ` (95% CI: ${ci.lo}–${ci.hi})`;
+    }
+
     function renderMustCardHtml(m, h) {
       const val = getMustValue(h, m);
       const hasVal = val !== '';
@@ -3580,6 +3647,19 @@
               <span id="must-pill-${m.key}" class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${getMustVerdict(m, val).cls}">${getMustVerdict(m, val).text}</span>
             </div>
           </div>
+          ${(m.key === 'smr' || m.key === 'smr_active') ? (() => {
+            const ci = getSmrCi(h, m.key);
+            const civ = getSmrCiVerdict(ci.lo, ci.hi);
+            return `
+              <div class="mt-2.5 flex flex-wrap items-center gap-2 text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                <span class="font-bold text-slate-700">95% CI:</span>
+                <input data-smr-ci="${m.key}" data-ci-field="lo" type="number" step="0.01" min="0" value="${escapeHtml(String(ci.lo))}" placeholder="Lower (e.g., 0.72)" class="w-28 bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+                <span class="text-slate-500 font-semibold">to</span>
+                <input data-smr-ci="${m.key}" data-ci-field="hi" type="number" step="0.01" min="0" value="${escapeHtml(String(ci.hi))}" placeholder="Upper (e.g., 0.98)" class="w-28 bg-white border border-slate-300 rounded px-2 py-1 text-xs font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-teal-500/30" />
+                <span id="smr-ci-pill-${m.key}" class="px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap ${civ.cls}">${escapeHtml(civ.text)}</span>
+              </div>
+            `;
+          })() : ''}
 
           <div id="must-diagram-wrap-${m.key}" class="${hasVal ? 'mt-4 pt-4 border-t border-slate-100' : 'hidden'}">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-500 mb-2">
@@ -3684,7 +3764,7 @@
       ctx.fillStyle = '#ffffff'; ctx.font = '700 22px Inter, Arial, sans-serif';
       ctx.fillText(filterKey === 'ALL' ? 'All Must Indicators vs. Global Organization Standards' : items[0].title, pad, 38);
       ctx.fillStyle = '#cbd5e1'; ctx.font = '500 12px Inter, Arial, sans-serif';
-      ctx.fillText(`Audit Month: ${h.name}   ·   Blank = "Not Entered"   ·   Missing standard = "No Benchmark"`, pad, 66);
+      ctx.fillText(`Audit Month: ${h.name}   ·   [A] Published Std · [B] Peer Registry · [C] Hist. Ref · [D] Local/Monitoring`, pad, 66);
 
       let y = headerH;
       items.forEach(m => {
@@ -3700,7 +3780,8 @@
         ctx.textAlign = 'right';
         ctx.fillStyle = hasVal ? '#0f172a' : '#64748b';
         ctx.font = hasVal ? '700 11.5px Inter, Arial, sans-serif' : '500 11px Inter, Arial, sans-serif';
-        ctx.fillText(hasVal ? `Sindhu: ${val} ${m.unit}  ·  ${verdict.text}` : 'Not Entered', W - pad - 12, y + rowH / 2);
+        const ciSuffix = (m.key === 'smr' || m.key === 'smr_active') ? formatSmrCiText(h, m.key) : '';
+        ctx.fillText(hasVal ? `Sindhu: ${val} ${m.unit}${ciSuffix}  ·  ${verdict.text}` : 'Not Entered', W - pad - 12, y + rowH / 2);
         ctx.textAlign = 'left';
         y += rowH;
 
@@ -4245,6 +4326,22 @@
       document.getElementById('trendSeriesSelect').addEventListener('change', renderTrendsView);
       document.getElementById('mustFilterSelect').addEventListener('change', renderMustView);
       document.getElementById('mustComparisonCards').addEventListener('input', e => {
+        const ciInp = e.target.closest('[data-smr-ci]');
+        if (ciInp) {
+          const key = ciInp.dataset.smrCi;
+          const field = ciInp.dataset.ciField;
+          const h = getActiveHospital();
+          setSmrCi(h, key, field, ciInp.value);
+          saveState();
+          const ci = getSmrCi(h, key);
+          const civ = getSmrCiVerdict(ci.lo, ci.hi);
+          const pill = document.getElementById(`smr-ci-pill-${key}`);
+          if (pill) {
+            pill.className = `px-2.5 py-0.5 rounded-full font-bold whitespace-nowrap ${civ.cls}`;
+            pill.textContent = civ.text;
+          }
+          return;
+        }
         const inp = e.target.closest('[data-must-input]');
         if (!inp) return;
         const key = inp.dataset.mustInput;
