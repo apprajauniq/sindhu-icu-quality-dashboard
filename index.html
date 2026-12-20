@@ -214,7 +214,8 @@
         <select id="mustIndicatorQuickSelect" title="Jump directly to any Must Indicator global comparison" class="px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold border border-amber-300 focus:outline-none cursor-pointer max-w-[190px]">
           <option value="">⭐ Must Indicators…</option>
           <option value="ALL">Compare All Must Indicators</option>
-          <option value="smr">SMR (Mortality Ratio)</option>
+          <option value="smr">SMR (Overall Mortality Ratio)</option>
+            <option value="smr_active">SMR in Active Therapy</option>
           <option value="total_deaths">Total Number of Deaths</option>
           <option value="clabsi">CLABSI / Bacteremia</option>
           <option value="cauti">CAUTI</option>
@@ -228,6 +229,9 @@
           <option value="alos">Average Length of Stay (ALOS)</option>
           <option value="reintubation">Reintubation (48h)</option>
           <option value="after_hours">After-Hours Discharge</option>
+          <option value="falls">Patient Falls</option>
+          <option value="needle_stick">Needle-Stick Injury</option>
+          <option value="med_error">Medication Errors</option>
         </select>
         <button id="btnHodBrief" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/20 text-xs font-semibold transition cursor-pointer">
           <i data-lucide="send" class="w-3.5 h-3.5"></i> Copy HOD Brief
@@ -310,7 +314,7 @@
           </div>
           <div class="mt-2 flex items-baseline gap-1.5">
             <span id="kpiEnteredCount" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tabular-nums">0</span>
-            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 88</span>
+            <span id="kpiTotalCount" class="text-xs font-medium text-slate-500">/ 109</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div id="kpiEnteredBar" class="h-full bg-sky-500 rounded-full transition-all duration-300" style="width:0%"></div>
@@ -652,8 +656,16 @@
         </div>
         <div class="flex items-center gap-2 flex-wrap shrink-0">
           <select id="mustFilterSelect" class="text-xs font-bold bg-amber-50 border border-amber-300 rounded-lg px-3 py-2 text-slate-900 focus:outline-none cursor-pointer">
-            <option value="ALL">⭐ All Must Indicators (14 KPIs)</option>
-            <option value="smr">SMR (Mortality Ratio)</option>
+            <option value="ALL">⭐ All Must Indicators (18 KPIs)</option>
+            <optgroup label="Filter by Category">
+              <option value="GROUP:structure">Structure Indicators (0 pinned)</option>
+              <option value="GROUP:process">Process &amp; Operational (3 KPIs)</option>
+              <option value="GROUP:hai">Infection Control / HAI (3 KPIs)</option>
+              <option value="GROUP:safety">Patient Safety (7 KPIs)</option>
+              <option value="GROUP:outcome">Outcome Indicators (5 KPIs)</option>
+            </optgroup>
+            <option value="smr">SMR (Overall Mortality Ratio)</option>
+            <option value="smr_active">SMR in Active Therapy</option>
             <option value="total_deaths">Total Number of Deaths</option>
             <option value="clabsi">CLABSI / Bacteremia</option>
             <option value="cauti">CAUTI</option>
@@ -667,6 +679,9 @@
             <option value="alos">Average Length of Stay (ALOS)</option>
             <option value="reintubation">Reintubation Rate (48h)</option>
             <option value="after_hours">After-Hours / Out-of-Hours Discharge</option>
+            <option value="falls">Patient Falls</option>
+            <option value="needle_stick">Needle-Stick Injury</option>
+            <option value="med_error">Medication Errors</option>
             </select>
           <div class="inline-flex items-center gap-1.5 no-print">
             <button id="btnMustExportPng" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer">
@@ -851,7 +866,7 @@
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
           <div>
             <h3 class="text-base font-bold text-slate-900">Complete Global ICU Quality Indicator Reference</h3>
-            <p class="text-xs text-slate-500">All 13 organizations + Other Indicators (107 indicators) with domain, measurement formula, and benchmark target.</p>
+            <p class="text-xs text-slate-500">All 13 organizations + Other Indicators (109 indicators) with domain, measurement formula, and benchmark target.</p>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
             <select id="refOrgFilter" class="text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-700 focus:outline-none cursor-pointer"></select>
@@ -970,7 +985,7 @@
         </li>
         <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="font-bold text-slate-900 mb-0.5">2. Enter whatever indicators you have</div>
-          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 83 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
+          Open <strong>Enter Indicators</strong> (starts with <strong>ANZICS CORE</strong>, then <strong>ISCCM &amp; NABH</strong>, then DIVI and all others). You do <strong>not</strong> need to fill all 109 indicators—anything left blank is marked <strong>Not Entered</strong> and won't pull your score down. The chart above updates live as you type.
         </li>
         <li class="p-3 rounded-xl bg-slate-50 border border-slate-100">
           <div class="font-bold text-slate-900 mb-0.5">3. Review graphs &amp; compare hospitals</div>
@@ -1286,7 +1301,7 @@
 
   <script>
     // =========================================================================
-    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs, 83 Indicators)
+    // 1. MASTER GLOBAL ICU QUALITY INDICATOR DATASET (13 Orgs + Other Indicators, 109 Indicators)
     // =========================================================================
     const ORGANIZATIONS = [
       { id: 'ANZICS', name: 'ANZICS CORE', fullName: 'ANZICS CORE — Australia & New Zealand', region: 'AU / NZ', flag: '🇦🇺', color: '#059669', desc: 'Continuous automated binational clinical registry across public and private ICUs.' },
@@ -1314,11 +1329,12 @@
       // 0. Other Indicators — HOD Bedside Safety Metrics (5)
       { id: 'hod_1', org: 'OTHER', name: '1. Line-Related Complications (Mechanical)', domain: 'Safety', formula: '(Mechanical/non-infectious line events: dislodgement, thrombosis, kinking, hematoma, extravasation ÷ Central/arterial line-days) × 1,000', targetText: 'No Benchmark', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 1.2' },
       { id: 'hod_2', org: 'OTHER', name: '2. Airway Accidents (excl. Unplanned Extubation)', domain: 'Safety', formula: '(Tube blockage, cuff leak/rupture, ETT/trach malposition, failed/delayed airway event ÷ Ventilator-days) × 100', targetText: 'No Benchmark', type: 'nobench', unit: '/100v', target: null, step: 0.1, placeholder: 'e.g., 0.5' },
-      { id: 'hod_3', org: 'OTHER', name: '3. Pressure Sores (Stage ≥ 2)', domain: 'Safety', formula: '(New ICU-acquired Stage ≥ 2 pressure injuries ÷ At-risk ICU patients) × 100', targetText: '< 2.0% (NABH) / 3–11% (ISCCM)', type: 'lower', unit: '%', target: 2.0, max: 100, step: 0.1, placeholder: 'e.g., 1.5' },
+      { id: 'hod_3', org: 'OTHER', name: '3. Pressure Sores (Stage ≥ 2)', domain: 'Safety', formula: '(New ICU-acquired Stage ≥ 2 pressure injuries ÷ At-risk ICU patients) × 100', targetText: '≤ 3% [ISCCM 2009 range 3–11%]. Aim for zero Stage ≥ 3', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 1.5' },
       { id: 'hod_4', org: 'OTHER', name: '4. Unexpected Deterioration', domain: 'Safety', formula: '(Unplanned arrest or acute unexpected clinical escalation ÷ Total patient-days) × 1,000', targetText: 'No Benchmark', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 0.8' },
-      { id: 'hod_5', org: 'OTHER', name: '5. Reintubation Rate (48 hrs)', domain: 'Outcome', formula: '(Unplanned reintubations within 48 hrs of planned extubation ÷ Total planned extubations) × 100', targetText: 'No Benchmark', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 6.5' },
-      { id: 'hod_6', org: 'OTHER', name: '6. Average Length of Stay (ALOS)', domain: 'Operational', formula: 'Total ICU patient-days ÷ Total ICU discharges/admissions in the period (days)', targetText: 'No Benchmark (raw days; LOS ratio < 1.0)', type: 'nobench', unit: 'days', target: null, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'hod_5', org: 'OTHER', name: '5. Reintubation Rate (48 hrs)', domain: 'Outcome', formula: '(Unplanned reintubations within 48 hrs of planned extubation ÷ Total planned extubations) × 100', targetText: '≤ 12% [ISCCM 2009: 12.2% / 12%]. 0% is not the goal (risk of prolonged ventilation)', type: 'lower', unit: '%', target: 12.0, max: 100, step: 0.1, placeholder: 'e.g., 6.5' },
+      { id: 'hod_6', org: 'OTHER', name: '6. Average Length of Stay (ALOS)', domain: 'Operational', formula: 'Total ICU patient-days ÷ Total ICU discharges/admissions in the period (days)', targetText: 'Reference only: 4.36 days in a general ICU [ISCCM 2009]. Use median LOS and LOS ratio < 1.0', type: 'nobench', unit: 'days', target: null, step: 0.1, placeholder: 'e.g., 4.2' },
       { id: 'hod_7', org: 'OTHER', name: '7. Total Number of Deaths', domain: 'Mortality', formula: 'Total absolute number of ICU deaths during the audit month (count)', targetText: 'No Benchmark (raw count; see SMR < 1.0)', type: 'nobench', unit: 'deaths', target: null, step: 1, placeholder: 'e.g., 8' },
+      { id: 'hod_8', org: 'OTHER', name: '8. SMR in Active Therapy', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths excluding comfort-care/palliative, WLST, or DAMA cases', targetText: 'No Benchmark (local active-therapy audit; compare alongside overall SMR < 1.0)', type: 'nobench', unit: 'ratio', target: null, step: 0.01, placeholder: 'e.g., 0.82' },
 
       // 1. DIVI (10)
       { id: 'divi_1', org: 'DIVI', name: 'QI I: Daily Multiprofessional Rounds', domain: 'Process', formula: '% of patient-days with a documented interprofessional round and written daily therapy goals', targetText: '100% of patient-days (≥ 1 round / 24 hrs)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '0–100' },
@@ -1333,28 +1349,28 @@
       { id: 'divi_10', org: 'DIVI', name: 'QI X: Staffing & Qualification', domain: 'Structure', formula: 'Specialist physician presence, acuity-based nurse-to-patient ratio, specialist nurse certification', targetText: '24/7 intensivist coverage; 1:1–1:2 nurse ratio; ≥ 30% ICU-qualified nurses', type: 'binary', unit: 'std', target: 100 },
 
       // 2. ISCCM & NABH (22)
-      { id: 'isccm_1', org: 'ISCCM', name: 'Standardized Mortality Ratio (SMR)', domain: 'Outcome', formula: 'Observed ICU deaths ÷ Predicted ICU deaths (APACHE II/IV)', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
-      { id: 'isccm_2', org: 'ISCCM', name: 'General ICU Mortality Rate', domain: 'Outcome', formula: '(Total ICU deaths ÷ Total ICU admissions) × 100', targetText: '< 20% (case-mix adjusted)', type: 'lower', unit: '%', target: 20, max: 100, step: 0.1, placeholder: 'e.g., 14.2' },
-      { id: 'isccm_3', org: 'ISCCM', name: 'Unplanned ICU Readmission (48 hrs)', domain: 'Outcome', formula: '(Readmissions within 48 hrs of discharge ÷ Total discharges) × 100', targetText: '< 4–5%', type: 'lower', unit: '%', target: 4.5, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
-      { id: 'isccm_4', org: 'ISCCM', name: 'Unplanned Extubation Rate', domain: 'Safety', formula: '(Accidental/self-extubations ÷ Total extubations) × 100 (or per 100 vent-days)', targetText: '< 10–15% (or < 1–2 / 100 vent-days)', type: 'lower', unit: '%', target: 10, max: 100, step: 0.1, placeholder: 'e.g., 4.5' },
-      { id: 'isccm_5', org: 'ISCCM', name: 'CLABSI Rate', domain: 'Infection (HAI)', formula: '(Central line-associated BSIs ÷ Central line-days) × 1,000', targetText: '< 2.0–3.0 / 1,000 line-days (ideal: 0)', type: 'lower', unit: '/1k', target: 2.5, step: 0.1, placeholder: 'e.g., 1.8' },
-      { id: 'isccm_6', org: 'ISCCM', name: 'CAUTI Rate', domain: 'Infection (HAI)', formula: '(Catheter-associated UTIs ÷ Urinary catheter-days) × 1,000', targetText: '< 3.0–5.0 / 1,000 catheter-days (ideal: 0)', type: 'lower', unit: '/1k', target: 3.5, step: 0.1, placeholder: 'e.g., 2.4' },
-      { id: 'isccm_7', org: 'ISCCM', name: 'VAP Rate', domain: 'Infection (HAI)', formula: '(Ventilator-associated pneumonias ÷ Ventilator-days) × 1,000', targetText: '< 5.0 / 1,000 vent-days', type: 'lower', unit: '/1k', target: 5.0, step: 0.1, placeholder: 'e.g., 3.9' },
-      { id: 'isccm_8', org: 'ISCCM', name: 'Hand Hygiene Compliance', domain: 'Infection (HAI)', formula: '(Compliant hand hygiene moments ÷ Total observed moments) × 100', targetText: '> 80%', type: 'higher', unit: '%', target: 80, max: 100, step: 0.5, placeholder: 'e.g., 86' },
-      { id: 'isccm_9', org: 'ISCCM', name: 'Antibiotic Policy Compliance', domain: 'Process', formula: '% of empiric prescriptions compliant with hospital antibiogram/policy', targetText: '> 90%', type: 'higher', unit: '%', target: 90, max: 100, step: 0.5, placeholder: 'e.g., 92' },
-      { id: 'isccm_10', org: 'ISCCM', name: 'Blood Culture Contamination', domain: 'Process', formula: '(Contaminated blood cultures ÷ Total blood cultures drawn) × 100', targetText: '< 3%', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 2.1' },
-      { id: 'isccm_11', org: 'ISCCM', name: 'Pressure Ulcer (Decubitus) Rate', domain: 'Outcome', formula: '(New Stage ≥ 2 ulcers ÷ At-risk ICU patients) × 100', targetText: '< 2% (NABH) / 3–11% (ISCCM range)', type: 'lower', unit: '%', target: 2.0, max: 100, step: 0.1, placeholder: 'e.g., 1.8' },
-      { id: 'isccm_12', org: 'ISCCM', name: 'Iatrogenic Pneumothorax', domain: 'Safety', formula: '(Iatrogenic pneumothoraces ÷ Total ICU admissions) × 1,000', targetText: '< 0.83 / 1,000 cases', type: 'lower', unit: '/1k', target: 0.83, step: 0.01, placeholder: 'e.g., 0.5' },
-      { id: 'isccm_13', org: 'ISCCM', name: 'De Novo Acute Renal Failure (RRT)', domain: 'Outcome', formula: '(New ARF requiring RRT ÷ Total ICU admissions) × 100', targetText: '< 5.7% (all ARF: < 10%)', type: 'lower', unit: '%', target: 5.7, max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
-      { id: 'isccm_14', org: 'ISCCM', name: 'Medication Error Rate', domain: 'Safety', formula: '(Total medication errors ÷ Total prescriptions/doses) × 100', targetText: '< 0.5% (high-alert/LASA: 0%)', type: 'lower', unit: '%', target: 0.5, max: 100, step: 0.05, placeholder: 'e.g., 0.35' },
-      { id: 'isccm_15', org: 'ISCCM', name: 'Patient Fall Rate', domain: 'Safety', formula: '(Total patient falls ÷ Total patient-days) × 1,000', targetText: '< 3.0 / 1,000 patient-days', type: 'lower', unit: '/1k', target: 3.0, step: 0.1, placeholder: 'e.g., 1.1' },
-      { id: 'isccm_16', org: 'ISCCM', name: 'Needle-Stick Injury Rate', domain: 'Safety', formula: '(Reported injuries ÷ Total patient-days or staff-days) × 1,000', targetText: '0 (target < 1.0 / 1,000 pt-days)', type: 'lower', unit: '/1k', target: 1.0, step: 0.1, placeholder: 'e.g., 0.2' },
-      { id: 'isccm_17', org: 'ISCCM', name: 'DAMA Rate', domain: 'Operational', formula: '(Discharges against medical advice ÷ Total discharges) × 100', targetText: '< 5%', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 3.8' },
-      { id: 'isccm_18', org: 'ISCCM', name: 'ICU Bed Occupancy Rate', domain: 'Operational', formula: '(Occupied bed-days ÷ Available bed-days) × 100', targetText: '70–85% (> 90% = overcrowding)', type: 'range', unit: '%', min: 70, maxTarget: 85, max: 100, step: 1, placeholder: 'e.g., 82' },
-      { id: 'isccm_19', org: 'ISCCM', name: 'Nurse-to-Patient Ratio', domain: 'Structure', formula: 'Active bedside nurses per shift relative to occupied ICU beds', targetText: '1:1 (all ICU patients per NABH 6th Ed.); 1:2 HDU', type: 'binary', unit: 'std', target: 100 },
-      { id: 'isccm_20', org: 'ISCCM', name: 'Doctor-to-Patient Ratio', domain: 'Structure', formula: 'Physicians assigned per occupied ICU bed', targetText: '1:5 ideal; 24/7 specialist (Level III)', type: 'binary', unit: 'std', target: 100 },
-      { id: 'isccm_21', org: 'ISCCM', name: 'Floor Area per ICU Bed', domain: 'Structure', formula: 'Clear usable patient-care space per bed', targetText: '150–200 sq ft (up to 250 sq ft high-acuity)', type: 'higher', unit: 'sq ft', target: 150, step: 5, placeholder: 'e.g., 165' },
-      { id: 'isccm_22', org: 'ISCCM', name: 'Patient / Family Satisfaction', domain: 'Experience', formula: 'Standardized post-discharge/family survey score', targetText: '> 80%', type: 'higher', unit: '%', target: 80, max: 100, step: 1, placeholder: 'e.g., 88' },
+      { id: 'isccm_1', org: 'ISCCM', name: 'Standardized Mortality Ratio (SMR)', domain: 'Outcome', formula: 'Observed ICU deaths ÷ Predicted ICU deaths (APACHE II/IV)', targetText: '95% CI excludes 1 and SMR < 1.0 = better than expected; CI includes 1 = average [ISCCM 2009]', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'isccm_2', org: 'ISCCM', name: 'General ICU Mortality Rate', domain: 'Outcome', formula: '(Total ICU deaths ÷ Total ICU admissions) × 100', targetText: 'No benchmark: crude mortality is not a valid quality measure, judge by SMR [ISCCM 2009]', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 14.2' },
+      { id: 'isccm_3', org: 'ISCCM', name: 'Unplanned ICU Readmission (48 hrs)', domain: 'Outcome', formula: '(Readmissions within 48 hrs of discharge ÷ Total discharges) × 100', targetText: '< 5% [Literature 4–6%: ISCCM 2009 cites 5–6% and 4%, measured at 24 h]. Do not aim for 0%', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'isccm_4', org: 'ISCCM', name: 'Unplanned Extubation Rate', domain: 'Safety', formula: '(Unplanned extubations ÷ Ventilator-days) × 100', targetText: '< 1.0 / 100 vent-days [Literature benchmark; median 0.9, range 0.1–4.2]. Not an ISCCM 2009 figure', type: 'lower', unit: '/100v', target: 1.0, max: 100, step: 0.1, placeholder: 'e.g., 0.8' },
+      { id: 'isccm_5', org: 'ISCCM', name: 'CLABSI Rate', domain: 'Infection (HAI)', formula: '(Central line-associated BSIs ÷ Central line-days) × 1,000', targetText: '< 2.0 / 1,000 line-days [NHSN 2006–07 med/surg major teaching, via ISCCM 2009]; unit-type range 1.0–5.6; ANZICS aim < 1.0', type: 'lower', unit: '/1k', target: 2.0, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'isccm_6', org: 'ISCCM', name: 'CAUTI Rate', domain: 'Infection (HAI)', formula: '(Catheter-associated UTIs ÷ Urinary catheter-days) × 1,000', targetText: '< 3.3 / 1,000 catheter-days [NHSN 2006–07 med/surg major teaching, via ISCCM 2009]; medical ICU 4.1, med/surg others 3.1', type: 'lower', unit: '/1k', target: 3.3, step: 0.1, placeholder: 'e.g., 2.4' },
+      { id: 'isccm_7', org: 'ISCCM', name: 'VAP Rate', domain: 'Infection (HAI)', formula: '(Ventilator-associated pneumonias ÷ Ventilator-days) × 1,000', targetText: '< 3.3 / 1,000 vent-days [NHSN 2006–07 med/surg major teaching, via ISCCM 2009]; medical ICU 2.5, med/surg others 2.3, surgical 5.3', type: 'lower', unit: '/1k', target: 3.3, step: 0.1, placeholder: 'e.g., 3.9' },
+      { id: 'isccm_8', org: 'ISCCM', name: 'Hand Hygiene Compliance', domain: 'Infection (HAI)', formula: '(Compliant hand hygiene moments ÷ Total observed moments) × 100', targetText: '> 80% [Local target; not an ISCCM 2009 figure]', type: 'higher', unit: '%', target: 80, max: 100, step: 0.5, placeholder: 'e.g., 86' },
+      { id: 'isccm_9', org: 'ISCCM', name: 'Antibiotic Policy Compliance', domain: 'Process', formula: '% of empiric prescriptions compliant with hospital antibiogram/policy', targetText: '> 90% [ISCCM 2009 protocol-compliance benchmark]', type: 'higher', unit: '%', target: 90, max: 100, step: 0.5, placeholder: 'e.g., 92' },
+      { id: 'isccm_10', org: 'ISCCM', name: 'Blood Culture Contamination', domain: 'Process', formula: '(Contaminated blood cultures ÷ Total blood cultures drawn) × 100', targetText: '< 3% [Common literature benchmark, verify; not in ISCCM 2009]', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 2.1' },
+      { id: 'isccm_11', org: 'ISCCM', name: 'Pressure Ulcer (Decubitus) Rate', domain: 'Outcome', formula: '(New Stage ≥ 2 ulcers ÷ At-risk ICU patients) × 100', targetText: '≤ 3% [ISCCM 2009 range 3–11%; AHRQ 22.7 / 1,000 cases]. Aim for zero Stage ≥ 3', type: 'lower', unit: '%', target: 3.0, max: 100, step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'isccm_12', org: 'ISCCM', name: 'Iatrogenic Pneumothorax', domain: 'Safety', formula: '(Iatrogenic pneumothoraces ÷ Total ICU admissions) × 1,000', targetText: '< 0.83 / 1,000 cases [ISCCM 2009 / AHRQ national average]', type: 'lower', unit: '/1k', target: 0.83, step: 0.01, placeholder: 'e.g., 0.5' },
+      { id: 'isccm_13', org: 'ISCCM', name: 'De Novo Acute Renal Failure (RRT)', domain: 'Outcome', formula: '(New ARF requiring RRT ÷ Total ICU admissions) × 100', targetText: '< 5.7% severe ARF [ISCCM 2009 / Uchino 2005]; all ARF about 10%', type: 'lower', unit: '%', target: 5.7, max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'isccm_14', org: 'ISCCM', name: 'Medication Error Rate', domain: 'Safety', formula: '(Medication errors ÷ Patient-days) × 1,000', targetText: 'Reference only: published median 105.9 / 1,000 patient-days, range 1.2–947 [ISCCM 2009]. High-alert drug errors: aim 0. More reports can mean better reporting', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 40' },
+      { id: 'isccm_15', org: 'ISCCM', name: 'Patient Fall Rate', domain: 'Safety', formula: '(Total patient falls ÷ Total patient-days) × 1,000', targetText: '< 2.3 / 1,000 patient-days [ISCCM 2009: Norton ICU 2.10 + 0.22 with injury]; UK all-ward average 8.46', type: 'lower', unit: '/1k', target: 2.3, step: 0.1, placeholder: 'e.g., 1.1' },
+      { id: 'isccm_16', org: 'ISCCM', name: 'Needle-Stick Injury Rate', domain: 'Safety', formula: '(Needle-stick injuries ÷ Venipunctures) × 10,000', targetText: '< 0.94 / 10,000 venipunctures [ISCCM 2009: US national rate]. Goal 0', type: 'lower', unit: '/10k', target: 0.94, step: 0.01, placeholder: 'e.g., 0.5' },
+      { id: 'isccm_17', org: 'ISCCM', name: 'DAMA Rate', domain: 'Operational', formula: '(Discharges against medical advice ÷ Total discharges) × 100', targetText: '< 5% [Local target; not in ISCCM 2009]', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 3.8' },
+      { id: 'isccm_18', org: 'ISCCM', name: 'ICU Bed Occupancy Rate', domain: 'Operational', formula: '(Occupied bed-days ÷ Available bed-days) × 100', targetText: '70–85% [Local range; ISCCM 2009 lists occupancy but gives no value]. > 90% = overcrowding', type: 'range', unit: '%', min: 70, maxTarget: 85, max: 100, step: 1, placeholder: 'e.g., 82' },
+      { id: 'isccm_19', org: 'ISCCM', name: 'Nurse-to-Patient Ratio', domain: 'Structure', formula: 'Active bedside nurses per shift relative to occupied ICU beds', targetText: '1:1 per critically ill patient [ISCCM 2009 gold standard]; NABH 6th Ed. ratio: verify', type: 'binary', unit: 'std', target: 100 },
+      { id: 'isccm_20', org: 'ISCCM', name: 'Doctor-to-Patient Ratio', domain: 'Structure', formula: 'Physicians assigned per occupied ICU bed', targetText: 'No ISCCM 2009 ratio; intensivist immediately available 24/7 [ISCCM 2009]. NABH ratio: verify', type: 'binary', unit: 'std', target: 100 },
+      { id: 'isccm_21', org: 'ISCCM', name: 'Floor Area per ICU Bed', domain: 'Structure', formula: 'Clear usable patient-care space per bed', targetText: '150–200 sq ft [Local/design guideline; not in ISCCM 2009 indicator guideline, verify]', type: 'higher', unit: 'sq ft', target: 150, step: 5, placeholder: 'e.g., 165' },
+      { id: 'isccm_22', org: 'ISCCM', name: 'Patient / Family Satisfaction', domain: 'Experience', formula: 'Standardized post-discharge/family survey score', targetText: '> 80% [Local target]. ISCCM 2009 quotes US 2008 item averages, e.g. physician communication 80%, nurses 74%', type: 'higher', unit: '%', target: 80, max: 100, step: 1, placeholder: 'e.g., 88' },
 
       // 3. CDC / NHSN & TJC (8)
       { id: 'cdc_1', org: 'CDC', name: 'CLABSI SIR', domain: 'Infection (HAI)', formula: 'SIR = Observed CLABSIs ÷ Predicted CLABSIs (CDC/NHSN baseline)', targetText: 'SIR < 1.0 (high performers: ≤ 0.5–0.7)', type: 'lower', unit: 'SIR', target: 1.0, step: 0.01, placeholder: 'e.g., 0.72' },
@@ -1368,47 +1384,47 @@
 
       // 4. ANZICS CORE (5)
       { id: 'anz_1', org: 'ANZICS', name: 'SMR (ANZROD)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ANZROD risk model', targetText: '< 1.0 (typical range: 0.7–1.0)', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.86' },
-      { id: 'anz_2', org: 'ANZICS', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned returns to ICU ≤ 48 hrs ÷ Total discharges) × 100', targetText: '< 4.0%', type: 'lower', unit: '%', target: 4.0, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
-      { id: 'anz_3', org: 'ANZICS', name: 'After-Hours Discharge (18:00–06:00)', domain: 'Operational', formula: '(Discharges occurring between 18:00–06:00 ÷ Total discharges) × 100', targetText: '< 10–15%', type: 'lower', unit: '%', target: 15.0, max: 100, step: 0.1, placeholder: 'e.g., 12.0' },
-      { id: 'anz_4', org: 'ANZICS', name: 'Delayed Discharge / Exit Block (>6h)', domain: 'Operational', formula: '% of patients waiting > 6 hours after being declared ready for ward transfer', targetText: '< 15%', type: 'lower', unit: '%', target: 15.0, max: 100, step: 0.1, placeholder: 'e.g., 16.5' },
+      { id: 'anz_2', org: 'ANZICS', name: 'Unplanned Readmission (48 hrs / Same Episode)', domain: 'Outcome', formula: '(Unplanned returns to ICU ÷ Total discharges) × 100 [ANZICS tracks same hospital episode, not 48 hrs]', targetText: 'National avg 4.2% (same hospital episode, not 48h; not a target) [ANZICS 2025/26 snapshot]', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'anz_3', org: 'ANZICS', name: 'After-Hours Discharge (18:00–06:00)', domain: 'Operational', formula: '(Discharges occurring between 18:00–06:00 ÷ Total discharges) × 100', targetText: 'No official ANZICS cut-off (2023/24 national avg: 18.3%) [Local/ref]', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 12.0' },
+      { id: 'anz_4', org: 'ANZICS', name: 'Delayed Discharge / Exit Block (>6h)', domain: 'Operational', formula: '% of patients waiting > 6 hours after being declared ready for ward transfer', targetText: 'No official ANZICS target (ACHS tracks 6–12 hr / >12 hr delays)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 16.5' },
       { id: 'anz_5', org: 'ANZICS', name: 'CLABSI Rate', domain: 'Infection (HAI)', formula: '(Central line-associated BSIs ÷ Central line-days) × 1,000', targetText: '< 1.0 / 1,000 line-days', type: 'lower', unit: '/1k', target: 1.0, step: 0.1, placeholder: 'e.g., 1.1' },
       // Additional ANZICS CORE Public Report Metrics (9)
-      { id: 'anz_6', org: 'ANZICS', name: 'Observed ICU Mortality Rate', domain: 'Outcome', formula: '(Total deaths in ICU ÷ Total ICU discharges/deaths) × 100', targetText: 'No Benchmark (ANZICS adult report: 5.3%)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 5.3' },
-      { id: 'anz_7', org: 'ANZICS', name: 'Observed Hospital Mortality (ICU Patients)', domain: 'Outcome', formula: '(In-hospital deaths among ICU admissions ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ANZICS adult report: 8.0% vs 8.6% predicted)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 8.0' },
-      { id: 'anz_8', org: 'ANZICS', name: 'Invasive Ventilation Rate', domain: 'Activity', formula: '(Patients receiving invasive ventilation ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ANZICS adult report: 30.2%)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 30.2' },
-      { id: 'anz_9', org: 'ANZICS', name: 'Invasive Ventilation Duration (Median)', domain: 'Activity', formula: 'Median duration of invasive mechanical ventilation per ventilated admission (hours)', targetText: 'No Benchmark (ANZICS adult report: 19.0 hrs, IQR 8–64)', type: 'nobench', unit: 'hrs', target: null, step: 0.5, placeholder: 'e.g., 19.0' },
-      { id: 'anz_10', org: 'ANZICS', name: 'Renal Replacement Therapy (RRT) Rate', domain: 'Activity', formula: '(Patients receiving RRT in ICU ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ANZICS adult report: 3.9%)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 3.9' },
-      { id: 'anz_11', org: 'ANZICS', name: 'MET / Rapid Response Calls', domain: 'Safety', formula: '(Total MET / rapid response activations ÷ Hospital separations) × 1,000', targetText: 'No Benchmark (ANZICS adult report: 89.1 / 1k separations)', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 89.1' },
-      { id: 'anz_12', org: 'ANZICS', name: 'ICU Length of Stay (Median)', domain: 'Operational', formula: 'Median ICU length of stay per admission (days)', targetText: 'No Benchmark (ANZICS adult report: 1.9 days, IQR 0.9–3.7)', type: 'nobench', unit: 'days', target: null, step: 0.1, placeholder: 'e.g., 1.9' },
-      { id: 'anz_13', org: 'ANZICS', name: 'Senior Medical Officer (SMO) Staffing', domain: 'Structure', formula: '(SMO FTE ÷ Total ICU bed-days) × 1,000', targetText: 'No Benchmark (ANZICS adult report: 1.80 FTE / 1k bed-days)', type: 'nobench', unit: 'FTE', target: null, step: 0.01, placeholder: 'e.g., 1.80' },
-      { id: 'anz_14', org: 'ANZICS', name: 'Registered Nurse (RN) Staffing', domain: 'Structure', formula: '(RN FTE ÷ Total ICU bed-days) × 1,000', targetText: 'No Benchmark (ANZICS adult report: 21.56 FTE / 1k bed-days)', type: 'nobench', unit: 'FTE', target: null, step: 0.01, placeholder: 'e.g., 21.56' },
+      { id: 'anz_6', org: 'ANZICS', name: 'Observed ICU Mortality Rate', domain: 'Outcome', formula: '(Total deaths in ICU ÷ Total ICU discharges/deaths) × 100', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 5.3%)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 5.3' },
+      { id: 'anz_7', org: 'ANZICS', name: 'Observed Hospital Mortality (ICU Patients)', domain: 'Outcome', formula: '(In-hospital deaths among ICU admissions ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 8.0% vs 8.6% predicted)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 8.0' },
+      { id: 'anz_8', org: 'ANZICS', name: 'Invasive Ventilation Rate', domain: 'Activity', formula: '(Patients receiving invasive ventilation ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 30.2%)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 30.2' },
+      { id: 'anz_9', org: 'ANZICS', name: 'Invasive Ventilation Duration (Median)', domain: 'Activity', formula: 'Median duration of invasive mechanical ventilation per ventilated admission (hours)', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 19.0 hrs, IQR 8–64)', type: 'nobench', unit: 'hrs', target: null, step: 0.5, placeholder: 'e.g., 19.0' },
+      { id: 'anz_10', org: 'ANZICS', name: 'Renal Replacement Therapy (RRT) Rate', domain: 'Activity', formula: '(Patients receiving RRT in ICU ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 3.9%)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: 'e.g., 3.9' },
+      { id: 'anz_11', org: 'ANZICS', name: 'MET / Rapid Response Calls', domain: 'Safety', formula: '(Total MET / rapid response activations ÷ Hospital separations) × 1,000', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 89.1 / 1k separations)', type: 'nobench', unit: '/1k', target: null, step: 0.1, placeholder: 'e.g., 89.1' },
+      { id: 'anz_12', org: 'ANZICS', name: 'ICU Length of Stay (Median)', domain: 'Operational', formula: 'Median ICU length of stay per admission (days)', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 1.9 days, IQR 0.9–3.7)', type: 'nobench', unit: 'days', target: null, step: 0.1, placeholder: 'e.g., 1.9' },
+      { id: 'anz_13', org: 'ANZICS', name: 'Senior Medical Officer (SMO) Staffing', domain: 'Structure', formula: '(SMO FTE ÷ Total ICU bed-days) × 1,000', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 1.80 FTE / 1k bed-days)', type: 'nobench', unit: 'FTE', target: null, step: 0.01, placeholder: 'e.g., 1.80' },
+      { id: 'anz_14', org: 'ANZICS', name: 'Registered Nurse (RN) Staffing', domain: 'Structure', formula: '(RN FTE ÷ Total ICU bed-days) × 1,000', targetText: 'No Benchmark (ANZICS 2025/26 snapshot: 21.56 FTE / 1k bed-days)', type: 'nobench', unit: 'FTE', target: null, step: 0.01, placeholder: 'e.g., 21.56' },
       // ACHS 2026 Intensive Care Working Party Additions (8)
-      { id: 'anz_15', org: 'ANZICS', name: 'Ward / ICU Admission Delay (> 1 hr)', domain: 'Operational', formula: '(Urgent/ward ICU admissions delayed > 1 hour ÷ Eligible ICU admissions) × 100', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
-      { id: 'anz_16', org: 'ANZICS', name: 'Discharge Delay (6–12 hrs)', domain: 'Operational', formula: '(Patients waiting 6–12 hrs for ward bed after clearance ÷ Total discharges) × 100', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
-      { id: 'anz_17', org: 'ANZICS', name: 'Days Without Admitting Capacity', domain: 'Operational', formula: 'Number of days in the period when ICU had zero admitting bed capacity (count)', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: 'days', target: null, step: 1, placeholder: 'e.g., 2' },
-      { id: 'anz_18', org: 'ANZICS', name: 'Deferred / Cancelled Booked ICU Admissions', domain: 'Operational', formula: '(Booked ICU admissions deferred/cancelled ÷ Total booked ICU admissions) × 100', targetText: 'No Benchmark (ACHS 2026 revised indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
-      { id: 'anz_19', org: 'ANZICS', name: 'Family Communication Within 24 Hours', domain: 'Experience', formula: '(Admissions with documented family update ≤ 24 hrs ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
-      { id: 'anz_20', org: 'ANZICS', name: 'Family Experience Survey Score', domain: 'Experience', formula: 'Proportion of respondents reporting satisfactory/positive ICU family experience (%)', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
-      { id: 'anz_21', org: 'ANZICS', name: 'Stage 3 / 4 Pressure Injuries', domain: 'Safety', formula: '(New ICU-acquired Stage 3 or 4 pressure injuries ÷ At-risk ICU patients) × 100', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
-      { id: 'anz_22', org: 'ANZICS', name: 'Physical Restraint Use Within ICU', domain: 'Safety', formula: '(Patient-days with physical restraint applied ÷ Total ICU patient-days) × 100', targetText: 'No Benchmark (ACHS 2026 new indicator)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_15', org: 'ANZICS', name: 'Ward / ICU Admission Delay (> 1 hr)', domain: 'Operational', formula: '(Urgent/ward ICU admissions delayed > 1 hour ÷ Eligible ICU admissions) × 100', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_16', org: 'ANZICS', name: 'Discharge Delay (6–12 hrs)', domain: 'Operational', formula: '(Patients waiting 6–12 hrs for ward bed after clearance ÷ Total discharges) × 100', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_17', org: 'ANZICS', name: 'Days Without Admitting Capacity', domain: 'Operational', formula: 'Number of days in the period when ICU had zero admitting bed capacity (count)', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: 'days', target: null, step: 1, placeholder: 'e.g., 2' },
+      { id: 'anz_18', org: 'ANZICS', name: 'Deferred / Cancelled Booked ICU Admissions', domain: 'Operational', formula: '(Booked ICU admissions deferred/cancelled ÷ Total booked ICU admissions) × 100', targetText: 'No Benchmark (ACHS Sep 2026 Working Party · revised)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_19', org: 'ANZICS', name: 'Family Communication Within 24 Hours', domain: 'Experience', formula: '(Admissions with documented family update ≤ 24 hrs ÷ Total ICU admissions) × 100', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_20', org: 'ANZICS', name: 'Family Experience Survey Score', domain: 'Experience', formula: 'Proportion of respondents reporting satisfactory/positive ICU family experience (%)', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_21', org: 'ANZICS', name: 'Stage 3 / 4 Pressure Injuries', domain: 'Safety', formula: '(New ICU-acquired Stage 3 or 4 pressure injuries ÷ At-risk ICU patients) × 100', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
+      { id: 'anz_22', org: 'ANZICS', name: 'Physical Restraint Use Within ICU', domain: 'Safety', formula: '(Patient-days with physical restraint applied ÷ Total ICU patient-days) × 100', targetText: 'No Benchmark (ACHS Sep 2026 Working Party)', type: 'nobench', unit: '%', target: null, max: 100, step: 0.1, placeholder: '0–100' },
 
       // 5. ESICM (9)
-      { id: 'esicm_1', org: 'ESICM', name: '1. National Standard Compliance', domain: 'Structure', formula: 'Meets national regulatory standards for staffing, equipment, and unit level', targetText: '100% compliance', type: 'binary', unit: 'std', target: 100 },
-      { id: 'esicm_2', org: 'ESICM', name: '2. 24/7 Intensivist Availability', domain: 'Structure', formula: 'Consultant-level intensivist on-site or immediately available 24/7', targetText: '100% coverage', type: 'binary', unit: 'std', target: 100 },
-      { id: 'esicm_3', org: 'ESICM', name: '3. Adverse Event Reporting System', domain: 'Structure', formula: 'Non-punitive, confidential system for reporting incidents/near-misses', targetText: 'Active & 100% operational', type: 'binary', unit: 'std', target: 100 },
-      { id: 'esicm_4', org: 'ESICM', name: '4. Routine Multidisciplinary Rounds', domain: 'Process', formula: 'Daily structured rounds involving medical, nursing, and allied staff', targetText: '100% daily completion', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 95' },
-      { id: 'esicm_5', org: 'ESICM', name: '5. Standardized Discharge Handover', domain: 'Process', formula: 'Structured summary with diagnosis, ongoing problems, and pending actions', targetText: '100% of discharges', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 92' },
-      { id: 'esicm_6', org: 'ESICM', name: '6. SMR Reporting & Analysis', domain: 'Outcome', formula: 'Regular calculation and audit of severity-adjusted mortality ratio', targetText: '< 1.0 (continuously audited)', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
-      { id: 'esicm_7', org: 'ESICM', name: '7. Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions ≤ 48 hrs ÷ Live discharges) × 100', targetText: '< 4–5%', type: 'lower', unit: '%', target: 4.5, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
-      { id: 'esicm_8', org: 'ESICM', name: '8. CRBSI / CLABSI Rate', domain: 'Infection (HAI)', formula: 'Catheter-related bloodstream infections per 1,000 central line-days', targetText: 'Minimize toward 0 (bench < 2.0)', type: 'lower', unit: '/1k', target: 2.0, step: 0.1, placeholder: 'e.g., 1.8' },
-      { id: 'esicm_9', org: 'ESICM', name: '9. Unplanned Extubation Rate', domain: 'Safety', formula: 'Accidental/self-extubations per 100 ventilator-days', targetText: 'Minimize toward 0 (bench < 1.5)', type: 'lower', unit: '/100v', target: 1.5, step: 0.1, placeholder: 'e.g., 0.9' },
+      { id: 'esicm_1', org: 'ESICM', name: '1. National Standard Compliance', domain: 'Structure', formula: 'Meets national regulatory standards for staffing, equipment, and unit level', targetText: '100% compliance [Local aspiration — ESICM 2012 gives no numeric target]', type: 'binary', unit: 'std', target: 100 },
+      { id: 'esicm_2', org: 'ESICM', name: '2. 24/7 Intensivist Availability', domain: 'Structure', formula: 'Consultant-level intensivist on-site or immediately available 24/7', targetText: '100% coverage [Local aspiration — ESICM 2012 specifies 24h cover only]', type: 'binary', unit: 'std', target: 100 },
+      { id: 'esicm_3', org: 'ESICM', name: '3. Adverse Event Reporting System', domain: 'Structure', formula: 'System recording adverse events per patient (non-punitive/confidential is local best practice)', targetText: 'Active & operational [Local aspiration — ESICM 2012 gives no numeric target]', type: 'binary', unit: 'std', target: 100 },
+      { id: 'esicm_4', org: 'ESICM', name: '4. Routine Multidisciplinary Rounds', domain: 'Process', formula: 'Daily structured rounds involving medical, nursing, and allied staff', targetText: '100% daily completion [Local aspiration — ESICM 2012 gives no numeric target]', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 95' },
+      { id: 'esicm_5', org: 'ESICM', name: '5. Standardized Discharge Handover', domain: 'Process', formula: 'Structured summary with diagnosis, ongoing problems, and pending actions', targetText: '100% of discharges [Local aspiration — ESICM 2012 gives no numeric target]', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 92' },
+      { id: 'esicm_6', org: 'ESICM', name: '6. SMR Reporting & Analysis', domain: 'Outcome', formula: 'Regular calculation and audit of severity-adjusted mortality ratio', targetText: 'No ESICM numeric target (compare vs peer units; local ref < 1.0) [ESICM 2012 / Local]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.85' },
+      { id: 'esicm_7', org: 'ESICM', name: '7. Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions ≤ 48 hrs ÷ Live discharges) × 100', targetText: 'No ESICM numeric target (local aspiration < 4–5%) [ESICM 2012 / Local]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'esicm_8', org: 'ESICM', name: '8. CRBSI / CLABSI Rate', domain: 'Infection (HAI)', formula: 'Catheter-related bloodstream infections per 1,000 central line-days', targetText: 'No ESICM numeric target (local aspiration < 2.0 / 1k) [ESICM 2012 / Local]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 1.8' },
+      { id: 'esicm_9', org: 'ESICM', name: '9. Unplanned Extubation Rate', domain: 'Safety', formula: 'Accidental/self-extubations per 100 ventilator-days', targetText: 'No ESICM numeric target (local aspiration < 1.5 / 100v) [ESICM 2012 / Local]', type: 'nobench', unit: '/100v', step: 0.1, placeholder: 'e.g., 0.9' },
 
       // 6. ICNARC & GPICS (5)
-      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.88' },
-      { id: 'icn_2', org: 'ICNARC', name: 'Delayed Discharge (> 4 hrs)', domain: 'Operational', formula: '% of patients waiting > 4 hours for a ward bed once cleared for discharge', targetText: '< 10%', type: 'lower', unit: '%', target: 10.0, max: 100, step: 0.1, placeholder: 'e.g., 18.0' },
-      { id: 'icn_3', org: 'ICNARC', name: 'Out-of-Hours Discharge (22:00–07:00)', domain: 'Operational', formula: '(Discharges between 22:00–07:00 ÷ Total live discharges) × 100', targetText: '< 5% (ideal: 0%)', type: 'lower', unit: '%', target: 5.0, max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
-      { id: 'icn_4', org: 'ICNARC', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions within 48 hrs ÷ Live discharges) × 100', targetText: '< 4.0%', type: 'lower', unit: '%', target: 4.0, max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
-      { id: 'icn_5', org: 'ICNARC', name: 'Unit-Acquired Bacteremia', domain: 'Infection (HAI)', formula: 'ICU-acquired bloodstream infections per 1,000 patient-days', targetText: '< 1.5–2.0 / 1,000 pt-days', type: 'lower', unit: '/1k', target: 1.5, step: 0.1, placeholder: 'e.g., 1.4' },
+      { id: 'icn_1', org: 'ICNARC', name: 'Risk-Adjusted SMR (ICNARC)', domain: 'Outcome', formula: 'Observed deaths ÷ Predicted deaths via ICNARC risk model', targetText: 'Compared vs predicted 95% / 99.8% range (no fixed < 1.0 cut-off) [ICNARC]', type: 'nobench', unit: 'ratio', step: 0.01, placeholder: 'e.g., 0.88' },
+      { id: 'icn_2', org: 'ICNARC', name: 'Delayed Discharge (> 4 hrs)', domain: 'Operational', formula: '% of patients waiting > 4 hours for a ward bed once cleared for discharge (ICNARC tracks bed-days after 4h delay)', targetText: 'No fixed < 10% target; NHS standard is within 4 hrs [Local/ref]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 18.0' },
+      { id: 'icn_3', org: 'ICNARC', name: 'Out-of-Hours Discharge (22:00–06:59)', domain: 'Operational', formula: '(Discharges 22:00–06:59 ready by 18:00 ÷ Total live discharges) × 100', targetText: 'No fixed 5% target (GPICS/ICNARC tracks vs national rate) [Ref]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 4.2' },
+      { id: 'icn_4', org: 'ICNARC', name: 'Unplanned Readmission (48 hrs)', domain: 'Outcome', formula: '(Unplanned readmissions within 48 hrs ÷ Live discharges) × 100', targetText: 'Compared vs national rate (no fixed 4.0% cut-off) [ICNARC]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 3.2' },
+      { id: 'icn_5', org: 'ICNARC', name: 'Unit-Acquired Bacteremia', domain: 'Infection (HAI)', formula: 'ICU-acquired bloodstream infections per 1,000 patient-days', targetText: 'Historical UK ref: fell 7.3 → 1.6 / 1,000 bed-days (2007–2016 avg, not a target) [Ref]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 1.4' },
 
       // 7. SCCM ABCDEF Bundle (6)
       { id: 'sccm_1', org: 'SCCM', name: 'A: Assess, Prevent & Manage Pain', domain: 'Process', formula: 'Validated pain assessment (self-report, CPOT/BPS) per shift', targetText: '100% compliance', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 94' },
@@ -1422,14 +1438,15 @@
       { id: 'ssc_1', org: 'SSC', name: 'Early Sepsis Screening', domain: 'Process', formula: 'Validated early warning scores (NEWS2, NEWS, MEWS, SIRS) over qSOFA alone', targetText: '100% systematic screening', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 95' },
       { id: 'ssc_2', org: 'SSC', name: 'Lactate Measurement (< 1 hr)', domain: 'Process', formula: 'Initial lactate drawn within 1 hour; repeat if initial > 2.0 mmol/L', targetText: '100% within 1 hour', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 90' },
       { id: 'ssc_3', org: 'SSC', name: 'Blood Cultures Pre-Antibiotics', domain: 'Process', formula: 'Obtain ≥ 2 sets prior to antibiotics without delaying therapy', targetText: '100% pre-dose', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 92' },
-      { id: 'ssc_4', org: 'SSC', name: 'Broad-Spectrum Antibiotics (< 1 hr)', domain: 'Process', formula: 'Immediate administration in septic shock; tiered if no shock', targetText: '< 1 hour in septic shock (100% compliant)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 86' },
+      { id: 'ssc_4', org: 'SSC', name: 'Broad-Spectrum Antibiotics (1 hr / 3 hr Tiered)', domain: 'Process', formula: '% timely: ≤ 1 hr for septic shock or probable/definite sepsis; ≤ 3 hrs for possible sepsis without shock', targetText: '≤ 1 hr (shock / probable-definite sepsis); ≤ 3 hrs (possible sepsis, no shock) [SSC]', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 86' },
       { id: 'ssc_5', org: 'SSC', name: 'Initial Fluid Resuscitation (30 mL/kg)', domain: 'Process', formula: 'Balanced crystalloid bolus for hypotension or lactate ≥ 4.0 mmol/L', targetText: '30 mL/kg (100% eligible)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 89' },
       { id: 'ssc_6', org: 'SSC', name: 'Vasopressor / MAP Target', domain: 'Outcome', formula: 'Vasopressors initiated to maintain perfusion pressure', targetText: 'MAP ≥ 65 mmHg (60–65 for ≥ 65 yrs)', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: '% time at target' },
 
       // 9. SEMICYUC — Spain (3)
-      { id: 'sem_1', org: 'SEMICYUC', name: 'Glycemic Control (Severe Hypoglycemia)', domain: 'Safety', formula: 'Track severe hypoglycemia (< 40 mg/dL) and prolonged hyperglycemia (> 180 mg/dL)', targetText: 'Hypoglycemia 0%; minimize > 180 mg/dL', type: 'lower', unit: '%', target: 0, max: 100, step: 0.1, placeholder: 'e.g., 0.2' },
-      { id: 'sem_2', org: 'SEMICYUC', name: 'Early Enteral Nutrition & DVT Prophylaxis', domain: 'Process', formula: '% of eligible patients initiated within 24–48 hrs', targetText: '> 90–100%', type: 'higher', unit: '%', target: 90, max: 100, step: 1, placeholder: 'e.g., 94' },
-      { id: 'sem_3', org: 'SEMICYUC', name: 'Device-Associated HAIs (Composite)', domain: 'Infection (HAI)', formula: 'CLABSI / VAP / CAUTI per 1,000 device-days (enter lowest/avg)', targetText: 'Lowest achievable rate (bench < 3.0)', type: 'lower', unit: '/1k', target: 3.0, step: 0.1, placeholder: 'e.g., 2.4' },
+      { id: 'sem_1', org: 'SEMICYUC', name: 'Glycemic Control (Severe Hypoglycemia)', domain: 'Safety', formula: 'Track severe hypoglycemia (< 40 mg/dL) and prolonged hyperglycemia (> 180 mg/dL)', targetText: 'Thresholds unconfirmed (verify SEMICYUC 2017 Ind. 55) [Verify]', type: 'nobench', unit: '%', max: 100, step: 0.1, placeholder: 'e.g., 0.2' },
+      { id: 'sem_2', org: 'SEMICYUC', name: 'Early Enteral Nutrition', domain: 'Process', formula: '% of eligible patients started on enteral nutrition within 24–48 hrs', targetText: '100% settled standard (Ind. 60; real-world audits lower) [SEMICYUC 2017]', type: 'higher', unit: '%', target: 100, max: 100, step: 1, placeholder: 'e.g., 94' },
+      { id: 'sem_4', org: 'SEMICYUC', name: 'Thromboembolism (VTE) Prophylaxis', domain: 'Process', formula: '% of eligible patients receiving appropriate VTE prophylaxis', targetText: 'Threshold unconfirmed (verify SEMICYUC 2017 manual) [Verify]', type: 'nobench', unit: '%', max: 100, step: 1, placeholder: 'e.g., 96' },
+      { id: 'sem_3', org: 'SEMICYUC', name: 'Device-Associated HAIs (Local Composite)', domain: 'Infection (HAI)', formula: 'CLABSI / VAP / CAUTI per 1,000 device-days (local composite; SEMICYUC tracks VAP separately)', targetText: 'Local composite (bench < 3.0 is local aspiration) [Local]', type: 'nobench', unit: '/1k', step: 0.1, placeholder: 'e.g., 2.4' },
 
       // 10. NICE — Netherlands (3)
       { id: 'nice_1', org: 'NICE', name: 'APACHE IV SMR & LOS', domain: 'Outcome', formula: 'Publicly reported annual funnel plots (enter SMR)', targetText: '< 1.0', type: 'lower', unit: 'ratio', target: 1.0, step: 0.01, placeholder: 'e.g., 0.85' },
@@ -1924,7 +1941,7 @@
       destroyChart('domain');
       const ctxDomain = document.getElementById('chartDomain');
       if (ctxDomain) {
-        const domains = ['Outcome', 'Process', 'Infection (HAI)', 'Safety', 'Operational', 'Structure', 'Experience'];
+        const domains = ['Outcome', 'Mortality', 'Process', 'Infection (HAI)', 'Safety', 'Operational', 'Structure', 'Experience', 'Activity'];
         const domainScores = domains.map(dom => {
           const items = INDICATORS.filter(i => i.domain === dom);
           const scored = items.map(i => scoreIndicator(i, hosp.values[i.id])).filter(r => r.entered);
@@ -1980,7 +1997,7 @@
       if (group === 'hai') {
         labels = ['CLABSI (ISCCM)', 'CLABSI (ANZICS)', 'CAUTI (ISCCM)', 'VAP (ISCCM)', 'Bacteremia (ICNARC)', 'CLABSI SIR (CDC)'];
         hospVals = [numOrNull(v.isccm_5), numOrNull(v.anz_5), numOrNull(v.isccm_6), numOrNull(v.isccm_7), numOrNull(v.icn_5), numOrNull(v.cdc_1)];
-        targetVals = [2.5, 1.0, 3.5, 5.0, 1.5, 1.0];
+        targetVals = [2.0, 1.0, 3.3, 3.3, 1.5, 1.0];
         unitLabel = 'Rate / SIR (lower is better)';
       } else if (group === 'smr') {
         labels = ['ISCCM/NABH', 'CDC/NHSN', 'ANZICS', 'ESICM', 'ICNARC', 'NICE', 'JIPAD', 'AMIB (SAPS 3)'];
@@ -1990,7 +2007,7 @@
       } else if (group === 'flow') {
         labels = ['Readmit 48h (ISCCM)', 'Readmit 48h (ANZICS)', 'Readmit 48h (ICNARC)', 'After-Hrs (ANZICS)', 'Out-of-Hrs (ICNARC)', 'Delay >6h (ANZICS)', 'Delay >4h (ICNARC)'];
         hospVals = [numOrNull(v.isccm_3), numOrNull(v.anz_2), numOrNull(v.icn_4), numOrNull(v.anz_3), numOrNull(v.icn_3), numOrNull(v.anz_4), numOrNull(v.icn_2)];
-        targetVals = [4.5, 4.0, 4.0, 15.0, 5.0, 15.0, 10.0];
+        targetVals = [5.0, 4.0, 4.0, 15.0, 5.0, 15.0, 10.0];
         unitLabel = '% (lower is better)';
       } else {
         labels = ['Hand Hygiene (DIVI)', 'Hand Hygiene (ISCCM)', 'Abx Policy (ISCCM)', 'Daily Rounds (DIVI)', 'SEP-1 (CDC)', 'SSC Abx <1h', 'DVT/EN (SEMICYUC)'];
@@ -2508,7 +2525,7 @@
 
     function populateRefOrgFilter() {
       const sel = document.getElementById('refOrgFilter');
-      sel.innerHTML = `<option value="ALL">All 14 Frameworks (88 Indicators)</option>` +
+      sel.innerHTML = `<option value="ALL">All 14 Frameworks (109 Indicators)</option>` +
         ORGANIZATIONS.map(o => `<option value="${o.id}">${o.flag} ${escapeHtml(o.fullName)}</option>`).join('');
     }
 
@@ -3170,15 +3187,25 @@
         primaryIds: ['anz_1', 'isccm_1', 'cdc_7', 'esicm_6', 'icn_1', 'nice_1', 'jipad_1', 'amib_1'],
         standards: [
           { org: 'ANZICS CORE', target: '< 1.0 (ANZROD)', indId: 'anz_1', chartOk: true },
-          { org: 'ISCCM & NABH', target: '< 1.0 (APACHE II/IV)', indId: 'isccm_1', chartOk: true },
+          { org: 'ISCCM & NABH', target: '< 1.0 (95% CI excludes 1)', indId: 'isccm_1', chartOk: true },
           { org: 'CDC / NHSN & TJC', target: '< 1.0 (APACHE / VPS)', indId: 'cdc_7', chartOk: true },
-          { org: 'ESICM', target: '< 1.0 (audited)', indId: 'esicm_6', chartOk: true },
-          { org: 'ICNARC & GPICS', target: '< 1.0 (ICNARC)', indId: 'icn_1', chartOk: true },
+          { org: 'ESICM', target: 'No ESICM cut-off (peer ref)', indId: 'esicm_6', chartOk: false },
+          { org: 'ICNARC & GPICS', target: '95%/99.8% predicted range', indId: 'icn_1', chartOk: false },
           { org: 'NICE (NL)', target: '< 1.0 (APACHE IV)', indId: 'nice_1', chartOk: true },
           { org: 'JIPAD (Japan)', target: '< 1.0 (APACHE III)', indId: 'jipad_1', chartOk: true },
           { org: 'AMIB / EPIMED', target: '< 1.0 (SAPS 3)', indId: 'amib_1', chartOk: true }
         ],
         relatedNote: ''
+      },
+      {
+        key: 'smr_active',
+        title: 'SMR in Active Therapy',
+        direction: 'lower',
+        unit: 'ratio',
+        noBenchmark: true,
+        primaryIds: ['hod_8'],
+        standards: [],
+        relatedNote: 'Tracked separately from overall SMR (excludes comfort-care/palliative, WLST, or DAMA cases). No separate international benchmark is defined; compare alongside overall SMR < 1.0.'
       },
       {
         key: 'total_deaths',
@@ -3198,9 +3225,9 @@
         primaryIds: ['anz_5', 'isccm_5', 'esicm_8', 'sem_3'],
         standards: [
           { org: 'ANZICS CORE', target: '< 1.0 / 1k line-days', indId: 'anz_5', chartOk: true },
-          { org: 'ESICM', target: '< 2.0 / 1k line-days', indId: 'esicm_8', chartOk: true },
-          { org: 'ISCCM & NABH', target: '< 2.5 / 1k line-days', indId: 'isccm_5', chartOk: true },
-          { org: 'SEMICYUC', target: '< 3.0 / 1k (composite)', indId: 'sem_3', chartOk: true }
+          { org: 'ESICM', target: 'Local asp < 2.0 (no ESICM target)', indId: 'esicm_8', chartOk: false },
+          { org: 'ISCCM & NABH', target: '< 2.0 / 1k line-days', indId: 'isccm_5', chartOk: true },
+          { org: 'SEMICYUC', target: 'Local composite (not SEMICYUC)', indId: 'sem_3', chartOk: false }
         ],
         relatedNote: 'Different-unit standards: CDC/NHSN uses SIR < 1.0 · ICNARC tracks ICU-acquired bacteremia < 1.5–2.0 / 1,000 patient-days.'
       },
@@ -3211,8 +3238,8 @@
         unit: '/1k cath-days',
         primaryIds: ['isccm_6', 'sem_3'],
         standards: [
-          { org: 'ISCCM & NABH', target: '< 3.5 / 1k cath-days', indId: 'isccm_6', chartOk: true },
-          { org: 'SEMICYUC', target: '< 3.0 / 1k (composite)', indId: 'sem_3', chartOk: true }
+          { org: 'ISCCM & NABH', target: '< 3.3 / 1k cath-days', indId: 'isccm_6', chartOk: true },
+          { org: 'SEMICYUC', target: 'Local composite (not SEMICYUC)', indId: 'sem_3', chartOk: false }
         ],
         relatedNote: 'Different-unit standard: CDC/NHSN uses CAUTI SIR < 1.0.'
       },
@@ -3223,8 +3250,8 @@
         unit: '/1k vent-days',
         primaryIds: ['isccm_7', 'sem_3'],
         standards: [
-          { org: 'ISCCM & NABH', target: '< 5.0 / 1k vent-days', indId: 'isccm_7', chartOk: true },
-          { org: 'SEMICYUC', target: '< 3.0 / 1k (composite)', indId: 'sem_3', chartOk: true }
+          { org: 'ISCCM & NABH', target: '< 3.3 / 1k vent-days', indId: 'isccm_7', chartOk: true },
+          { org: 'SEMICYUC', target: 'Local composite (not SEMICYUC)', indId: 'sem_3', chartOk: false }
         ],
         relatedNote: 'Different-unit standard: CDC/NHSN uses VAE/PedVAE SIR < 1.0.'
       },
@@ -3235,10 +3262,10 @@
         unit: '%',
         primaryIds: ['anz_2', 'isccm_3', 'esicm_7', 'icn_4', 'cihi_2'],
         standards: [
-          { org: 'ANZICS CORE', target: '< 4.0%', indId: 'anz_2', chartOk: true },
-          { org: 'ICNARC & GPICS', target: '< 4.0%', indId: 'icn_4', chartOk: true },
-          { org: 'ISCCM & NABH', target: '< 4.5%', indId: 'isccm_3', chartOk: true },
-          { org: 'ESICM', target: '< 4.5%', indId: 'esicm_7', chartOk: true },
+          { org: 'ANZICS CORE', target: 'Avg 4.2% (same episode, not target)', indId: 'anz_2', chartOk: false },
+          { org: 'ICNARC & GPICS', target: 'Vs national rate (not 4.0%)', indId: 'icn_4', chartOk: false },
+          { org: 'ISCCM & NABH', target: '< 5% (literature 4–6%, 24-h window)', indId: 'isccm_3', chartOk: true },
+          { org: 'ESICM', target: 'Local asp < 4–5% (no ESICM target)', indId: 'esicm_7', chartOk: false },
           { org: 'CIHI / CCIS', target: '< 4.5%', indId: 'cihi_2', chartOk: true }
         ],
         relatedNote: ''
@@ -3248,11 +3275,12 @@
         title: 'Unplanned Extubation',
         direction: 'lower',
         unit: '/100 vent-days',
-        primaryIds: ['esicm_9'],
+        primaryIds: ['esicm_9', 'isccm_4'],
         standards: [
-          { org: 'ESICM', target: '< 1.5 / 100 vent-days', indId: 'esicm_9', chartOk: true }
+          { org: 'ESICM', target: 'Local asp < 1.5 (no ESICM target)', indId: 'esicm_9', chartOk: false },
+          { org: 'ISCCM & NABH', target: '< 1.0 / 100 vent-days (literature)', indId: 'isccm_4', chartOk: true }
         ],
-        relatedNote: 'ISCCM/NABH also cites < 10–15% of total extubations (equivalent to < 1–2 / 100 vent-days).'
+        relatedNote: 'ISCCM 2009 gives no unplanned-extubation benchmark; < 1 / 100 vent-days is the widely cited literature benchmark (median 0.9, range 0.1–4.2).'
       },
       {
         key: 'airway',
@@ -3271,9 +3299,9 @@
         unit: '%',
         primaryIds: ['hod_3', 'isccm_11'],
         standards: [
-          { org: 'ISCCM & NABH', target: '< 2.0% (NABH)', indId: 'isccm_11', chartOk: true }
+          { org: 'ISCCM & NABH', target: '≤ 3% (ISCCM 2009 range 3–11%)', indId: 'isccm_11', chartOk: true }
         ],
-        relatedNote: 'ISCCM broader published range is 3–11%; NABH accreditation target is < 2.0%.'
+        relatedNote: 'ISCCM 2009 published range is 3–11% (AHRQ 22.7 per 1,000 cases). A NABH < 2% target is unverified. Aim for zero Stage 3–4.'
       },
       {
         key: 'line_comp',
@@ -3300,10 +3328,11 @@
         title: 'Reintubation Rate (48 hrs)',
         direction: 'lower',
         unit: '%',
-        noBenchmark: true,
         primaryIds: ['hod_5'],
-        standards: [],
-        relatedNote: 'No Benchmark from listed organizations — DIVI QI IV and SCCM ABCDEF Element B track daily SBT screening (process metric).'
+        standards: [
+          { org: 'ISCCM & NABH', target: '≤ 12% (ISCCM 2009: 12.2%)', indId: 'hod_5', chartOk: true }
+        ],
+        relatedNote: 'Benchmark from Esteban 2002 via ISCCM 2009. A rate of 0% is not the goal (risk of prolonged ventilation). DIVI QI IV and SCCM ABCDEF Element B track daily SBT screening.'
       },
       {
         key: 'after_hours',
@@ -3312,10 +3341,42 @@
         unit: '%',
         primaryIds: ['anz_3', 'icn_3'],
         standards: [
-          { org: 'ICNARC & GPICS', target: '< 5.0% (22:00–07:00)', indId: 'icn_3', chartOk: true },
-          { org: 'ANZICS CORE', target: '< 15.0% (18:00–06:00)', indId: 'anz_3', chartOk: true }
+          { org: 'ICNARC & GPICS', target: 'No fixed cut-off (22:00–06:59)', indId: 'icn_3', chartOk: false },
+          { org: 'ANZICS CORE', target: 'No cut-off (2023/24 avg 18.3%)', indId: 'anz_3', chartOk: false }
         ],
         relatedNote: ''
+      },
+      {
+        key: 'falls',
+        title: 'Patient Fall Rate',
+        direction: 'lower',
+        unit: '/1k pt-days',
+        primaryIds: ['isccm_15'],
+        standards: [
+          { org: 'ISCCM & NABH', target: '< 2.3 / 1k patient-days (Norton ICU)', indId: 'isccm_15', chartOk: true }
+        ],
+        relatedNote: 'ISCCM 2009: Norton ICU 2.10 falls without injury + 0.22 with injury per 1,000 patient-days; UK all-ward average 8.46 (2000–01).'
+      },
+      {
+        key: 'needle_stick',
+        title: 'Needle-Stick Injury Rate',
+        direction: 'lower',
+        unit: '/10k venipunctures',
+        primaryIds: ['isccm_16'],
+        standards: [
+          { org: 'ISCCM & NABH', target: '< 0.94 / 10,000 venipunctures', indId: 'isccm_16', chartOk: true }
+        ],
+        relatedNote: 'ISCCM 2009 cites the US national rate of 0.94 per 10,000 venipunctures. Staff-safety indicator; the goal is zero.'
+      },
+      {
+        key: 'med_error',
+        title: 'Medication Error Rate',
+        direction: 'lower',
+        unit: '/1k pt-days',
+        noBenchmark: true,
+        primaryIds: ['isccm_14'],
+        standards: [],
+        relatedNote: 'Reference only: ISCCM 2009 cites a published median of 105.9 per 1,000 patient-days in adult ICUs (range 1.2–947). Aim for zero high-alert drug errors; more reports can mean better reporting.'
       },
       {
         key: 'alos',
@@ -3325,7 +3386,7 @@
         noBenchmark: true,
         primaryIds: ['hod_6'],
         standards: [],
-        relatedNote: 'No Benchmark for raw unadjusted ICU days (depends on case-mix); CDC/APACHE/VPS and NICE track risk-adjusted Observed ÷ Predicted LOS ratio < 1.0.'
+        relatedNote: 'ISCCM 2009 reference: 4.36 days in a general ICU (use the median). No target for raw unadjusted ICU days (depends on case-mix); CDC/APACHE/VPS and NICE track risk-adjusted Observed ÷ Predicted LOS ratio < 1.0.'
       }
     ];
 
@@ -3435,54 +3496,145 @@
       });
     }
 
+    const MUST_GROUPS = [
+      {
+        id: 'structure',
+        label: 'Structure Indicators',
+        subtitle: 'Staffing ratios, 24/7 intensivist cover, equipment & unit standards',
+        badgeCls: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        barCls: 'bg-indigo-600',
+        keys: []
+      },
+      {
+        id: 'process',
+        label: 'Process & Operational Indicators',
+        subtitle: 'Care escalation, reintubation & patient flow / discharge timing',
+        badgeCls: 'bg-sky-100 text-sky-800 border-sky-200',
+        barCls: 'bg-sky-600',
+        keys: ['deterioration', 'reintubation', 'after_hours']
+      },
+      {
+        id: 'hai',
+        label: 'Infection Control (HAI) Indicators',
+        subtitle: 'Device-associated healthcare-acquired infections per 1,000 device-days',
+        badgeCls: 'bg-teal-100 text-teal-800 border-teal-200',
+        barCls: 'bg-teal-600',
+        keys: ['clabsi', 'cauti', 'vap']
+      },
+      {
+        id: 'safety',
+        label: 'Patient Safety Indicators',
+        subtitle: 'Airway, line, pressure injury, falls, sharps & medication safety',
+        badgeCls: 'bg-amber-100 text-amber-800 border-amber-200',
+        barCls: 'bg-amber-500',
+        keys: ['unplanned_ext', 'airway', 'pressure_sore', 'line_comp', 'falls', 'needle_stick', 'med_error']
+      },
+      {
+        id: 'outcome',
+        label: 'Outcome Indicators',
+        subtitle: 'Mortality, readmissions & length of stay',
+        badgeCls: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        barCls: 'bg-emerald-600',
+        keys: ['smr', 'smr_active', 'total_deaths', 'readmit', 'alos']
+      }
+    ];
+
+    function getFilteredMustItems(filterKey) {
+      if (!filterKey || filterKey === 'ALL') return MUST_INDICATORS;
+      if (filterKey.startsWith('GROUP:')) {
+        const gid = filterKey.slice(6);
+        const grp = MUST_GROUPS.find(g => g.id === gid);
+        return grp ? MUST_INDICATORS.filter(m => grp.keys.includes(m.key)) : [];
+      }
+      return MUST_INDICATORS.filter(m => m.key === filterKey);
+    }
+
+    function renderMustCardHtml(m, h) {
+      const val = getMustValue(h, m);
+      const hasVal = val !== '';
+      const chartH = Math.max(150, (m.standards.length + 1) * 32);
+
+      return `
+        <div class="card p-4 sm:p-5 transition">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-amber-500 text-base leading-none shrink-0">★</span>
+              <h4 class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(m.title)}</h4>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="flex items-center gap-1.5">
+                <input data-must-input="${m.key}" type="number" step="any" min="0" value="${escapeHtml(String(val))}" placeholder="Enter value" class="must-val-input w-28 sm:w-32 text-sm font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
+                <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${escapeHtml(m.unit)}</span>
+              </div>
+              <span id="must-pill-${m.key}" class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${getMustVerdict(m, val).cls}">${getMustVerdict(m, val).text}</span>
+            </div>
+          </div>
+
+          <div id="must-diagram-wrap-${m.key}" class="${hasVal ? 'mt-4 pt-4 border-t border-slate-100' : 'hidden'}">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-500 mb-2">
+              <span class="font-semibold text-slate-700">Same-unit benchmark (${escapeHtml(m.unit)} · ${m.direction === 'lower' ? 'lower is better' : 'higher is better'})</span>
+              <span class="inline-flex items-center gap-3 flex-wrap">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Meets</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> Gap</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span> Target</span>
+              </span>
+            </div>
+            ${m.noBenchmark
+              ? `<div class="py-3 px-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs font-semibold text-slate-600 flex items-center justify-between gap-2"><span>Sindhu Hospital: <strong id="must-nobench-val-${m.key}" class="text-slate-900">${escapeHtml(String(val))} ${escapeHtml(m.unit)}</strong></span><span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">No Benchmark</span></div>`
+              : `<div class="relative w-full" style="height:${chartH}px"><canvas id="must-chart-${m.key}"></canvas></div>`
+            }
+            ${m.relatedNote ? `<p class="mt-2.5 text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">${escapeHtml(m.relatedNote)}</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
     function renderMustView() {
       const h = getActiveHospital();
       const filterKey = document.getElementById('mustFilterSelect').value || 'ALL';
-      const items = filterKey === 'ALL' ? MUST_INDICATORS : MUST_INDICATORS.filter(m => m.key === filterKey);
+      const items = getFilteredMustItems(filterKey);
       const wrap = document.getElementById('mustComparisonCards');
 
       // Destroy previous mini charts cleanly
       Object.keys(mustCharts).forEach(k => { if (mustCharts[k]) { mustCharts[k].destroy(); delete mustCharts[k]; } });
 
-      wrap.innerHTML = items.map(m => {
-        const val = getMustValue(h, m);
-        const hasVal = val !== '';
-        const chartH = Math.max(150, (m.standards.length + 1) * 32);
+      if (filterKey === 'ALL' || filterKey.startsWith('GROUP:')) {
+        const groupsToShow = filterKey === 'ALL'
+          ? MUST_GROUPS
+          : MUST_GROUPS.filter(g => g.id === filterKey.slice(6));
 
-        return `
-          <div class="card p-4 sm:p-5 transition">
-            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="text-amber-500 text-base leading-none shrink-0">★</span>
-                <h4 class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(m.title)}</h4>
-              </div>
-              <div class="flex items-center gap-2.5 shrink-0">
-                <div class="flex items-center gap-1.5">
-                  <input data-must-input="${m.key}" type="number" step="any" min="0" value="${escapeHtml(String(val))}" placeholder="Enter value" class="must-val-input w-28 sm:w-32 text-sm font-bold tabular-nums bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/30 focus:border-teal-500" />
-                  <span class="text-[11px] font-medium text-slate-500 whitespace-nowrap">${escapeHtml(m.unit)}</span>
+        wrap.innerHTML = groupsToShow.map(grp => {
+          const grpItems = grp.keys.map(k => MUST_INDICATORS.find(m => m.key === k)).filter(Boolean);
+          const countText = grpItems.length === 0 ? '0 pinned' : `${grpItems.length} KPI${grpItems.length === 1 ? '' : 's'}`;
+          const bodyHtml = grpItems.length > 0
+            ? `<div class="space-y-4">${grpItems.map(m => renderMustCardHtml(m, h)).join('')}</div>`
+            : `<div class="card p-4 bg-slate-50/80 border border-dashed border-slate-300 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-600">
+                 <span>No Structure indicators are pinned to Must Indicators yet. Nurse/doctor ratios, 24/7 intensivist cover, and unit standards are tracked inside the organization tabs.</span>
+                 <div class="flex items-center gap-2 shrink-0">
+                   <button type="button" data-jump-org="ISCCM" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100">ISCCM &amp; NABH</button>
+                   <button type="button" data-jump-org="ESICM" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-800 font-semibold hover:bg-slate-100">ESICM</button>
+                 </div>
+               </div>`;
+
+          return `
+            <section class="space-y-3">
+              <div class="flex items-center justify-between gap-2 pt-2 border-b border-slate-200 pb-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-1.5 h-6 rounded-full ${grp.barCls} shrink-0"></span>
+                  <div class="min-w-0">
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">${escapeHtml(grp.label)}</h3>
+                    <p class="text-[11px] text-slate-500 truncate">${escapeHtml(grp.subtitle)}</p>
+                  </div>
                 </div>
-                <span id="must-pill-${m.key}" class="text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap ${getMustVerdict(m, val).cls}">${getMustVerdict(m, val).text}</span>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${grp.badgeCls}">${countText}</span>
               </div>
-            </div>
-
-            <div id="must-diagram-wrap-${m.key}" class="${hasVal ? 'mt-4 pt-4 border-t border-slate-100' : 'hidden'}">
-              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-[11px] text-slate-500 mb-2">
-                <span class="font-semibold text-slate-700">Same-unit benchmark (${escapeHtml(m.unit)} · ${m.direction === 'lower' ? 'lower is better' : 'higher is better'})</span>
-                <span class="inline-flex items-center gap-3 flex-wrap">
-                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Meets</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-red-500"></span> Gap</span>
-                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-300"></span> Target</span>
-                </span>
-              </div>
-              ${m.noBenchmark
-                ? `<div class="py-3 px-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-300 text-xs font-semibold text-slate-600 flex items-center justify-between gap-2"><span>Sindhu Hospital: <strong id="must-nobench-val-${m.key}" class="text-slate-900">${escapeHtml(String(val))} ${escapeHtml(m.unit)}</strong></span><span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">No Benchmark</span></div>`
-                : `<div class="relative w-full" style="height:${chartH}px"><canvas id="must-chart-${m.key}"></canvas></div>`
-              }
-              ${m.relatedNote ? `<p class="mt-2.5 text-[11px] text-slate-500 bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5">${escapeHtml(m.relatedNote)}</p>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
+              ${bodyHtml}
+            </section>
+          `;
+        }).join('');
+      } else {
+        wrap.innerHTML = items.map(m => renderMustCardHtml(m, h)).join('');
+      }
 
       // Draw live comparison diagrams ONLY for entered indicators
       items.forEach(m => {
@@ -3493,7 +3645,7 @@
     function downloadMustComparisonPng(format = 'png') {
       const h = getActiveHospital();
       const filterKey = document.getElementById('mustFilterSelect').value || 'ALL';
-      const items = filterKey === 'ALL' ? MUST_INDICATORS : MUST_INDICATORS.filter(m => m.key === filterKey);
+      const items = getFilteredMustItems(filterKey);
 
       let totalRows = 0;
       items.forEach(m => {
@@ -3599,6 +3751,7 @@
 
     function getCalcMeta(ind) {
       if (ind.unit === '/1k') return { num: 'Events / Infections', den: 'Device-Days / Pt-Days', mult: 1000, label: '×1,000' };
+      if (ind.unit === '/10k') return { num: 'Needle-stick injuries', den: 'Venipunctures', mult: 10000, label: '×10,000' };
       if (ind.unit === '/100v') return { num: 'Events', den: 'Ventilator-Days', mult: 100, label: '×100' };
       if (ind.unit === '%') return { num: 'Numerator Count', den: 'Total Denominator', mult: 100, label: '×100 (%)' };
       if (ind.unit === 'ratio' || ind.unit === 'SIR') return { num: 'Observed', den: 'Predicted', mult: 1, label: '÷' };
@@ -4000,7 +4153,9 @@
     function bindEvents() {
       // Navigation
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        btn.addEventListener('click', () => {
+          if (btn.dataset.tab) switchTab(btn.dataset.tab);
+        });
       });
 
       // Banner quick fill
@@ -4043,8 +4198,7 @@
         saveState();
         capaModal.classList.add('hidden');
         showToast('CAPA action plan saved');
-        switchTab('must');
-    refreshAll();
+        refreshAll();
       });
       document.getElementById('btnDeleteCapa').addEventListener('click', () => {
         const h = getActiveHospital();
@@ -4267,7 +4421,7 @@
         list.forEach((d, idx) => {
           lines.push(`${idx + 1}. ${d.ageSex || 'Age / Sex N/A'} | ${d.category} | ${d.review} — ${d.cause}${d.date ? ' [' + d.date + ']' : ''}`);
         });
-        copyText(lines.join('\n'));
+        copyTextFallback(lines.join('\n'));
       });
       document.getElementById('btnExportDeathsCsv').addEventListener('click', () => {
         const h = getActiveHospital();
@@ -4626,7 +4780,7 @@
         if (badge) {
           const badgeCls = res.status === 'met' ? 'badge-met' : res.status === 'near' ? 'badge-near' : res.status === 'alert' ? 'badge-alert' : 'badge-empty';
           badge.className = `w-24 text-center text-[11px] font-bold px-2 py-1 rounded-full whitespace-nowrap ${badgeCls}`;
-          badge.textContent = res.entered ? `${res.score}% · ${res.status === 'met' ? 'Met' : res.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered';
+          badge.textContent = res.status === 'nobench' ? 'No Benchmark' : res.entered ? `${res.score}% · ${res.status === 'met' ? 'Met' : res.status === 'near' ? 'Near' : 'Gap'}` : 'Not Entered';
         }
 
         // Update org badge + sidebar score + live chart immediately
